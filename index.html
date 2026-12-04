@@ -1,0 +1,2666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1e1b4b" />
+  <title>Panchshila sky Bal Mandal | Management System</title>
+
+  <!-- Google Fonts: Inter & Noto Sans Gujarati -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Gujarati:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Gujarati', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons, Chart.js, SheetJS, jsPDF & QRCode.js -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <!-- Embedded PWA Manifest -->
+  <link rel="manifest" href='data:application/manifest+json,{"name":"Panchshila sky Bal Mandal","short_name":"Bal Mandal","start_url":".","display":"standalone","background_color":"#1e1b4b","theme_color":"#f59e0b"}' />
+
+  <style>
+    body { font-family: 'Inter', 'Noto Sans Gujarati', sans-serif; -webkit-tap-highlight-color: transparent; }
+    .custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+    .pb-safe { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200">
+  <!-- Toast Banner Container -->
+  <div id="toast-container" class="fixed bottom-20 md:bottom-5 right-4 left-4 sm:left-auto sm:right-5 sm:max-w-sm z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Dynamic Modal Root -->
+  <div id="modal-root"></div>
+
+  <!-- Unified Adaptive App Shell -->
+  <div id="app-root" class="min-h-screen flex flex-col"></div>
+
+  <script type="module">
+    // =========================================================================
+    // 1. FIREBASE REALTIME DATABASE CONFIGURATION
+    // =========================================================================
+    const FIREBASE_RTDB_URL = 'https://panchshila-sky-default-rtdb.firebaseio.com/bal_mandal_system_v1';
+
+    // =========================================================================
+    // 2. BILINGUAL DICTIONARY (ENGLISH & GUJARATI)
+    // =========================================================================
+    const I18N = {
+      en: {
+        appTitle: 'Panchshila sky Bal Mandal',
+        subtitle: 'Sanskar, Seva & Satsang Command Center',
+        signInTitle: 'Portal Login',
+        signInBtn: 'Login',
+        userIdLabel: 'Username / User ID',
+        userIdPlaceholder: 'Enter Username or Balak ID',
+        passwordLabel: 'Password',
+        dashboard: 'Dashboard',
+        children: 'Balaks',
+        attendance: 'Attendance',
+        calendar: 'Calendar',
+        karyakars: 'Karyakars',
+        gallery: 'Gallery',
+        messaging: 'Messages',
+        editRequests: 'Requests',
+        reports: 'Reports',
+        settings: 'Settings',
+        more: 'More',
+        myAttendance: 'My Attendance',
+        myProfile: 'My Profile',
+        myMessages: 'Messages',
+        sabhaGallery: 'Gallery',
+        logout: 'Logout',
+        totalBalaks: 'Total Balaks',
+        totalKaryakars: 'Total Karyakars',
+        totalSabhas: 'Total Sabhas',
+        avgAttendance: 'Attendance',
+        absenceAlerts: '3+ Absence Alerts',
+        addChild: 'Add New Balak',
+        startSabha: 'Start Sabha',
+        endSabha: 'End & Lock Sabha',
+        qrScanner: 'QR Check-In',
+        exportExcel: 'Excel (.xlsx)',
+        exportPdf: 'PDF Report'
+      },
+      gu: {
+        appTitle: 'પંચશીલા સ્કાય બાળ મંડળ',
+        subtitle: 'સંસ્કાર, સેવા અને સત્સંગ સંચાલન કેન્દ્ર',
+        signInTitle: 'પોર્ટલ લોગિન',
+        signInBtn: 'લોગિન કરો',
+        userIdLabel: 'યુઝરનેમ / યુઝર ID',
+        userIdPlaceholder: 'યુઝરનેમ અથવા બાળક ID લખો',
+        passwordLabel: 'પાસવર્ડ',
+        dashboard: 'ડેશબોર્ડ',
+        children: 'બાળકો',
+        attendance: 'હાજરી',
+        calendar: 'કેલેન્ડર',
+        karyakars: 'કાર્યકરો',
+        gallery: 'ગેલેરી',
+        messaging: 'સંદેશા',
+        editRequests: 'અરજીઓ',
+        reports: 'રિપોર્ટ',
+        settings: 'સેટિંગ્સ',
+        more: 'વધુ',
+        myAttendance: 'મારી હાજરી',
+        myProfile: 'મારી પ્રોફાઇલ',
+        myMessages: 'સંદેશા',
+        sabhaGallery: 'ગેલેરી',
+        logout: 'લોગ આઉટ',
+        totalBalaks: 'કુલ બાળકો',
+        totalKaryakars: 'કુલ કાર્યકરો',
+        totalSabhas: 'કુલ સભાઓ',
+        avgAttendance: 'સરેરાશ હાજરી',
+        absenceAlerts: '૩+ ગેરહાજરી એલર્ટ',
+        addChild: 'નવું બાળક ઉમેરો',
+        startSabha: 'સભા શરૂ કરો',
+        endSabha: 'પૂર્ણ અને લોક કરો',
+        qrScanner: 'QR હાજરી',
+        exportExcel: 'Excel (.xlsx)',
+        exportPdf: 'PDF રિપોર્ટ'
+      }
+    };
+
+    const DEFAULT_QUESTIONS = [
+      '1. How long have you been associated with Satsang & Bal Mandal?',
+      '2. Do you perform daily Puja, Tilak-Chandlo, and Mala regularly?',
+      '3. Which Shikshapatri Shlokas or Vachanamruts inspire you most?',
+      '4. What is your educational qualification / current stream of study?',
+      '5. What special talents do you possess (Kirtan, Storytelling, Skits, Tech, Sports)?',
+      '6. How many hours per week can you dedicate to Balak Sampark (home visits)?',
+      '7. Have you completed any Satsang Exams? Mention the highest level passed.',
+      '8. Do you strictly observe Niyams (No Onion/Garlic, No Addiction, No Outside Food)?',
+      '9. How do you handle shy or irregular children during Sabha?',
+      '10. Are you comfortable leading group games and outdoor Shibir activities?',
+      '11. What is your vision for the spiritual growth of our Bal Mandal this year?',
+      '12. Do you attend weekly Karyakar Goshthi / Training Sabhas regularly?',
+      '13. Which age group (Std 1-4 or Std 5-8) do you connect with best?',
+      '14. Are you available during major Utsavs (Janmashtami, Diwali, Pramukh Jayanti)?',
+      '15. Do you have personal transport (Two-wheeler/Four-wheeler) for Sampark?',
+      '16. Any health considerations or emergency contact details we should note?'
+    ];
+
+    // =========================================================================
+    // 3. SHA-256 PASSWORD HASHING & DEFAULT DATASET
+    // =========================================================================
+    async function sha256(text) {
+      try {
+        const msgBuffer = new TextEncoder().encode(text);
+        const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+        return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+      } catch (e) {
+        return 'hash_' + btoa(text);
+      }
+    }
+
+    // Default initial admin credentials: username 'Jay', password 'admin123' (stored as SHA-256 hash)
+    const DEFAULT_ADMIN_HASH = '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9';
+
+    function getDefaultSettings() {
+      return {
+        mandalName: 'Panchshila sky Bal Mandal',
+        mandalSubtitle: 'Sanskar, Seva & Satsang Command Center',
+        mandalLogo: '',
+        adminUsername: 'Jay',
+        adminPasswordHash: DEFAULT_ADMIN_HASH,
+        sabhaTypes: ['Normal Sabha', 'Divya Sabha', 'Parayan Sabha', 'Bal Din Special'],
+        customChildFields: [
+          { id: 'parentName', label: 'Father / Parent Name', required: true },
+          { id: 'bloodGroup', label: 'Blood Group', required: false },
+          { id: 'schoolName', label: 'School Name', required: false }
+        ],
+        karyakarQuestions: [...DEFAULT_QUESTIONS],
+        enableQrAttendance: true,
+        consecutiveAbsenceThreshold: 3
+      };
+    }
+
+    function getSampleDataset() {
+      return {
+        children: [
+          { id: 'c_1', balakId: 'BM-101', name: 'Aarav Patel', standard: 6, mobile: '9825011223', address: '14, Panchshila Sky, Satellite Road', username: 'aarav101', password: 'pass101', customFields: { parentName: 'Rameshbhai Patel', bloodGroup: 'B+', schoolName: 'Swaminarayan Vidyapith' } },
+          { id: 'c_2', balakId: 'BM-102', name: 'Devansh Shah', standard: 5, mobile: '9879044556', address: 'B-204, Panchshila Sky, Navrangpura', username: 'devansh102', password: 'pass102', customFields: { parentName: 'Jigneshbhai Shah', bloodGroup: 'O+', schoolName: 'St. Xavier High School' } },
+          { id: 'c_3', balakId: 'BM-103', name: 'Krishiv Desai', standard: 7, mobile: '9426077889', address: '8, Nilkanth Bungalows, Bopal', username: 'krishiv103', password: 'pass103', customFields: { parentName: 'Hiteshbhai Desai', bloodGroup: 'A+', schoolName: 'DPS Bopal' } },
+          { id: 'c_4', balakId: 'BM-104', name: 'Vihaan Joshi', standard: 3, mobile: '9909922334', address: '402, Shantiniketan Flats, Maninagar', username: 'vihaan104', password: 'pass104', customFields: { parentName: 'Ketanbhai Joshi', bloodGroup: 'AB+', schoolName: 'Anand Niketan' } },
+          { id: 'c_5', balakId: 'BM-105', name: 'Rudra Trivedi', standard: 8, mobile: '9824055667', address: '22, Hari Darshan Park, Nikol', username: 'rudra105', password: 'pass105', customFields: { parentName: 'Pareshbhai Trivedi', bloodGroup: 'O-', schoolName: 'Saraswati Vidyalaya' } },
+          { id: 'c_6', balakId: 'BM-106', name: 'Param Mehta', standard: 4, mobile: '9727088990', address: '105, Yogeshwar Krupa, Vastrapur', username: 'param106', password: 'pass106', customFields: { parentName: 'Nileshbhai Mehta', bloodGroup: 'B+', schoolName: 'Nirman High School' } }
+        ],
+        sabhas: [
+          { id: 's_1', date: '2026-11-01', type: 'Normal Sabha', topic: 'Respecting Parents & Elders (Matru-Pitru Devo Bhava)', scheduledTime: '17:00', startTime: '2026-11-01T17:02:00', endTime: '2026-11-01T18:30:00', status: 'locked', notes: '100% enthusiastic participation in group drama and kirtan.', attendance: { 'BM-101': true, 'BM-102': true, 'BM-103': true, 'BM-104': false, 'BM-105': true, 'BM-106': true } },
+          { id: 's_2', date: '2026-11-08', type: 'Divya Sabha', topic: 'Shikshapatri Niyams & Daily Puja Mahima', scheduledTime: '17:00', startTime: '2026-11-08T17:00:00', endTime: '2026-11-08T18:45:00', status: 'locked', notes: 'Special video presentation on Shikshapatri.', attendance: { 'BM-101': true, 'BM-102': false, 'BM-103': true, 'BM-104': false, 'BM-105': true, 'BM-106': true } },
+          { id: 's_3', date: '2026-11-15', type: 'Normal Sabha', topic: 'Power of Unity (Samp, Suhradbhav & Ekta)', scheduledTime: '17:00', startTime: '2026-11-15T17:05:00', endTime: '2026-11-15T18:30:00', status: 'locked', notes: 'Outdoor team games conducted at Sanskar Ground.', attendance: { 'BM-101': true, 'BM-102': true, 'BM-103': true, 'BM-104': false, 'BM-105': false, 'BM-106': true } },
+          { id: 's_4', date: '2026-11-29', type: 'Divya Sabha', topic: 'Pramukh Swami Maharaj Janma Jayanti Preparation', scheduledTime: '16:30', startTime: '2026-11-29T16:30:00', endTime: '2026-11-29T18:30:00', status: 'locked', notes: 'Dance & speech rehearsals finalized.', attendance: { 'BM-101': true, 'BM-102': true, 'BM-103': true, 'BM-104': true, 'BM-105': true, 'BM-106': false } },
+          { id: 's_5', date: '2026-12-06', type: 'Divya Sabha', topic: 'Grand Pramukh Jayanti Bal Mahotsav', scheduledTime: '16:00', startTime: '', endTime: '', status: 'upcoming', notes: 'All Balaks must wear traditional kurta-pyjama with Tilak-Chandlo.', attendance: {} }
+        ],
+        karyakars: [
+          {
+            id: 'k_1', name: 'Jaybhai Patel', standard: 'B.E. Computer Engineering', mobile: '9825199001', address: 'A-12, Panchshila Sky, Ahmedabad', email: 'jay.seva@balmandal.org', role: 'Sanchalak', photo: '',
+            answers: { 0: '14 years in Bal & Yuva Mandal', 1: 'Daily morning Puja, Tilak-Chandlo and 5 Malas.', 2: 'Vachanamrut Gadhada I-27 & Shikshapatri Shloka 116.', 3: 'B.E. Information Technology', 4: 'Tabla, Kirtan singing & Event Management', 5: '4 hours every Sunday morning' }
+          },
+          {
+            id: 'k_2', name: 'Meetbhai Sharma', standard: 'M.Com (Final Year)', mobile: '9879188002', address: '45, Swaminarayan Park, Maninagar', email: 'meet.seva@balmandal.org', role: 'Sah-Sanchalak', photo: '',
+            answers: { 0: '8 years in Satsang', 1: 'Daily Puja & Niyams', 2: 'Gadhada Middle 21', 3: 'Master of Commerce', 4: 'Drama Direction & Storytelling', 5: '3 hours weekly' }
+          }
+        ],
+        utsavs: [
+          {
+            id: 'u_1', date: '2026-11-12', title: 'Annakut & Bal Diwali Sammelan 2026',
+            description: 'Over 65 Balaks prepared 108 traditional vegetarian delicacies and performed a cultural drama on unity and gratitude.',
+            media: [
+              { type: 'image', url: 'https://images.unsplash.com/photo-1605810230434-7631ac76ec81?auto=format&fit=crop&w=800&q=80', caption: 'Cultural Stage Celebration' },
+              { type: 'image', url: 'https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=800&q=80', caption: 'Balak Group Unity' }
+            ]
+          },
+          {
+            id: 'u_2', date: '2026-10-18', title: 'Sanskar Adventure & Yoga Shibir',
+            description: 'Full-day outdoor leadership camp featuring Surya Namaskar, Vedic memory games, and moral storytelling.',
+            media: [
+              { type: 'image', url: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=800&q=80', caption: 'Outdoor Team Activity' }
+            ]
+          }
+        ],
+        messages: [
+          { id: 'm_1', category: 'Important Announcement', title: 'Pramukh Jayanti Mahotsav Dress Code', body: 'Jay Swaminarayan! All Balaks must arrive by 4:00 PM sharp in traditional white kurta-pyjama with Tilak-Chandlo.', targetType: 'all', targetBalakIds: [], createdAt: '2026-12-01 10:30 AM' },
+          { id: 'm_2', category: 'Personal Message', title: 'Sampark Note: We Missed You in Sabha!', body: 'Jay Swaminarayan Vihaan! We noticed you missed 3 Sabhas recently. Hope you are doing well. Looking forward to seeing you this Sunday!', targetType: 'specific', targetBalakIds: ['BM-104'], createdAt: '2026-12-02 06:15 PM' }
+        ],
+        editRequests: [
+          { id: 'er_1', balakId: 'BM-101', balakName: 'Aarav Patel', status: 'pending', submittedAt: '2026-12-03 09:15 AM', oldData: { mobile: '9825011223', address: '14, Panchshila Sky, Satellite Road', standard: 6 }, newData: { mobile: '9825099887', address: '201, Shivalik Shilp Apartments, Satellite Road', standard: 6 }, reason: 'Shifted to new apartment & updated parent mobile.' }
+        ],
+        auditLogs: [
+          { id: 'al_1', timestamp: '2026-11-29 18:32:10', actor: 'Sanchalak (Jay)', action: 'Sabha Ended & Locked', details: 'Locked attendance for Divya Sabha (2026-11-29) - 5 Present, 1 Absent.' }
+        ]
+      };
+    }
+
+    // =========================================================================
+    // 4. APPLICATION STATE & BACKGROUND FIREBASE RTDB SYNC ENGINE
+    // =========================================================================
+    const state = {
+      darkMode: localStorage.getItem('bm_dark') === 'true',
+      lang: localStorage.getItem('bm_lang') || 'en',
+      sidebarMini: false,
+      moreSheetOpen: false,
+      showLoginPass: false,
+      currentUser: null, // { role: 'admin' | 'balak', name, balakId }
+      activeTab: 'dashboard',
+      lastSyncTime: new Date().toLocaleTimeString(),
+      rtdbUrl: localStorage.getItem('bm_custom_rtdb_url') || FIREBASE_RTDB_URL,
+      eventSource: null,
+
+      // UI Filters & Ephemeral State
+      childSearch: '',
+      childStdFilter: 'all',
+      childSort: 'az',
+      selectedSabhaId: '',
+      calendarMonth: new Date(2026, 10, 1),
+      karyakarSearch: '',
+      karyakarRoleFilter: 'all',
+      reportFilterMode: 'all',
+      reportSabhaId: '',
+      reportMonth: '2026-11',
+      reportYear: '2026',
+      reportChildId: '',
+      dashStdFilter: 'all',
+      dashDateFrom: '',
+      dashDateTo: '',
+
+      // Master Database
+      settings: getDefaultSettings(),
+      children: [],
+      sabhas: [],
+      karyakars: [],
+      utsavs: [],
+      messages: [],
+      editRequests: [],
+      auditLogs: []
+    };
+
+    function applyPayloadToState(parsed) {
+      if (!parsed || typeof parsed !== 'object') return;
+      state.settings = { ...getDefaultSettings(), ...(parsed.settings || {}) };
+      state.children = Array.isArray(parsed.children) ? parsed.children : [];
+      state.sabhas = Array.isArray(parsed.sabhas) ? parsed.sabhas : [];
+      state.karyakars = Array.isArray(parsed.karyakars) ? parsed.karyakars : [];
+      state.utsavs = Array.isArray(parsed.utsavs) ? parsed.utsavs : [];
+      state.messages = Array.isArray(parsed.messages) ? parsed.messages : [];
+      state.editRequests = Array.isArray(parsed.editRequests) ? parsed.editRequests : [];
+      state.auditLogs = Array.isArray(parsed.auditLogs) ? parsed.auditLogs : [];
+
+      if (state.sabhas.length > 0 && !state.sabhas.some(s => s.id === state.selectedSabhaId)) {
+        state.selectedSabhaId = state.sabhas[0].id;
+      }
+      if (state.sabhas.length > 0 && !state.sabhas.some(s => s.id === state.reportSabhaId)) {
+        state.reportSabhaId = state.sabhas[0].id;
+      }
+      if (state.children.length > 0 && !state.children.some(c => c.balakId === state.reportChildId)) {
+        state.reportChildId = state.children[0].balakId;
+      }
+      localStorage.setItem('bm_unified_master_v2', JSON.stringify({
+        settings: state.settings,
+        children: state.children,
+        sabhas: state.sabhas,
+        karyakars: state.karyakars,
+        utsavs: state.utsavs,
+        messages: state.messages,
+        editRequests: state.editRequests,
+        auditLogs: state.auditLogs
+      }));
+      state.lastSyncTime = new Date().toLocaleTimeString();
+    }
+
+    async function initDatabaseAndFirebaseSync() {
+      // 1. Load local cache immediately for zero-latency startup
+      const cached = localStorage.getItem('bm_unified_master_v2');
+      if (cached) {
+        try {
+          applyPayloadToState(JSON.parse(cached));
+        } catch (e) {
+          console.error('Cache parse warning:', e);
+        }
+      } else {
+        Object.assign(state, getSampleDataset());
+        if (state.sabhas.length > 0) state.selectedSabhaId = state.sabhas[0].id;
+        if (state.sabhas.length > 0) state.reportSabhaId = state.sabhas[0].id;
+        if (state.children.length > 0) state.reportChildId = state.children[0].balakId;
+      }
+      render();
+
+      // 2. Connect silently to Firebase Realtime Database (Initial Fetch + SSE Real-Time Listener)
+      const baseUrl = state.rtdbUrl.replace(/\/$/, '');
+      try {
+        const res = await fetch(`${baseUrl}/master.json`);
+        if (res.ok) {
+          const remoteData = await res.json();
+          if (remoteData && remoteData.settings) {
+            applyPayloadToState(remoteData);
+            render();
+          } else {
+            // Seed initial dataset to Firebase RTDB if database is brand new
+            await persistMasterData();
+          }
+        }
+      } catch (err) {
+        console.warn('Silent offline fallback active:', err);
+      }
+
+      // Start Server-Sent Events (EventSource) listener for instant multi-device sync
+      startFirebaseStream(baseUrl);
+    }
+
+    function startFirebaseStream(baseUrl) {
+      if (state.eventSource) {
+        try { state.eventSource.close(); } catch (e) {}
+      }
+      try {
+        const es = new EventSource(`${baseUrl}/master.json`);
+        es.addEventListener('put', (e) => {
+          try {
+            const msg = JSON.parse(e.data);
+            if (msg && msg.path === '/' && msg.data && msg.data.settings) {
+              applyPayloadToState(msg.data);
+              // Do not overwrite active typing in login inputs if not logged in
+              if (state.currentUser) render();
+            }
+          } catch (err) {}
+        });
+        state.eventSource = es;
+      } catch (err) {
+        console.warn('SSE stream warning:', err);
+      }
+    }
+
+    async function persistMasterData() {
+      const payload = {
+        settings: state.settings,
+        children: state.children,
+        sabhas: state.sabhas,
+        karyakars: state.karyakars,
+        utsavs: state.utsavs,
+        messages: state.messages,
+        editRequests: state.editRequests,
+        auditLogs: state.auditLogs,
+        updatedAt: new Date().toISOString()
+      };
+      localStorage.setItem('bm_unified_master_v2', JSON.stringify(payload));
+      state.lastSyncTime = new Date().toLocaleTimeString();
+
+      const baseUrl = state.rtdbUrl.replace(/\/$/, '');
+      try {
+        await fetch(`${baseUrl}/master.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+      } catch (err) {
+        console.warn('Background Firebase sync queued:', err);
+      }
+    }
+
+    function logAudit(action, details) {
+      state.auditLogs.unshift({
+        id: 'al_' + Date.now(),
+        timestamp: new Date().toLocaleString(),
+        actor: state.currentUser ? `${state.currentUser.name} (${state.currentUser.role})` : 'System',
+        action,
+        details
+      });
+      if (state.auditLogs.length > 100) state.auditLogs.length = 100;
+    }
+
+    // =========================================================================
+    // 5. TOAST NOTIFICATIONS & MODAL ENGINE
+    // =========================================================================
+    window.showToast = function (msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl border text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all ${
+        type === 'error'
+          ? 'bg-red-600 text-white border-red-500'
+          : 'bg-indigo-950 text-amber-300 border-amber-500/40'
+      }`;
+      el.innerHTML = `<i data-lucide="${type === 'error' ? 'alert-triangle' : 'check-circle-2'}" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(msg)}</span>`;
+      container.appendChild(el);
+      lucide.createIcons();
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3600);
+    };
+
+    window.closeModal = function () {
+      document.getElementById('modal-root').innerHTML = '';
+    };
+
+    function openModal(htmlContent, maxWidthClass = 'max-w-lg') {
+      const root = document.getElementById('modal-root');
+      root.innerHTML = `
+        <div onclick="if(event.target===this) closeModal()" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+          <div class="w-full ${maxWidthClass} max-h-[90vh] overflow-y-auto rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl">
+            ${htmlContent}
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getMandalLogoHtml(size = 40) {
+      if (state.settings.mandalLogo) {
+        return `<img src="${state.settings.mandalLogo}" style="width:${size}px;height:${size}px" class="rounded-xl object-cover border-2 border-amber-400 shadow-md shrink-0" />`;
+      }
+      return `
+        <div style="width:${size}px;height:${size}px" class="rounded-xl bg-gradient-to-br from-amber-500 via-orange-500 to-red-600 flex items-center justify-center shadow-md border border-amber-300/60 shrink-0">
+          <svg width="${Math.round(size * 0.65)}" height="${Math.round(size * 0.65)}" viewBox="0 0 32 32" fill="none">
+            <path d="M10 6C10 6 10 20 16 25C22 20 22 6 22 6" stroke="#FFFBEB" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="16" cy="14" r="3.2" fill="#EF4444" stroke="#FFFBEB" stroke-width="1.2"/>
+          </svg>
+        </div>
+      `;
+    }
+
+    function getConsecutiveAbsenceMap() {
+      const lockedSorted = [...state.sabhas]
+        .filter(s => s.status === 'locked')
+        .sort((a, b) => b.date.localeCompare(a.date));
+      const map = {};
+      state.children.forEach(c => {
+        let streak = 0;
+        for (const s of lockedSorted) {
+          if (s.attendance && s.attendance[c.balakId] === false) streak++;
+          else if (s.attendance && s.attendance[c.balakId] === true) break;
+        }
+        map[c.balakId] = streak;
+      });
+      return map;
+    }
+
+    // =========================================================================
+    // 6. ADAPTIVE RENDER ENGINE (DESKTOP SIDEBAR + MOBILE BOTTOM FOOTER)
+    // =========================================================================
+    let activeCharts = [];
+    function destroyCharts() {
+      activeCharts.forEach(ch => { try { ch.destroy(); } catch (e) {} });
+      activeCharts = [];
+    }
+
+    function render() {
+      document.documentElement.classList.toggle('dark', state.darkMode);
+      const t = I18N[state.lang];
+      const root = document.getElementById('app-root');
+      destroyCharts();
+
+      if (!state.currentUser) {
+        root.innerHTML = renderUnifiedLoginScreen(t);
+        lucide.createIcons();
+        return;
+      }
+
+      const absenceMap = getConsecutiveAbsenceMap();
+      const alertCount = Object.values(absenceMap).filter(v => v >= state.settings.consecutiveAbsenceThreshold).length;
+      const pendingReqCount = state.editRequests.filter(r => r.status === 'pending').length;
+
+      // Full Admin Navigation List (Desktop Sidebar)
+      const adminAllNav = [
+        { id: 'dashboard', label: t.dashboard, icon: 'bar-chart-3' },
+        { id: 'children', label: t.children, icon: 'users', badge: alertCount > 0 ? alertCount : null, badgeColor: 'bg-red-500' },
+        { id: 'attendance', label: t.attendance, icon: 'check-square' },
+        { id: 'calendar', label: t.calendar, icon: 'calendar' },
+        { id: 'karyakars', label: t.karyakars, icon: 'heart-handshake' },
+        { id: 'gallery', label: t.gallery, icon: 'image' },
+        { id: 'messaging', label: t.messaging, icon: 'bell' },
+        { id: 'editRequests', label: t.editRequests, icon: 'file-edit', badge: pendingReqCount > 0 ? pendingReqCount : null, badgeColor: 'bg-amber-500' },
+        { id: 'reports', label: t.reports, icon: 'download' },
+        { id: 'settings', label: t.settings, icon: 'settings' }
+      ];
+
+      // Mobile Footer Primary 5 Tabs for Admin
+      const adminMobileFooter = [
+        { id: 'dashboard', label: t.dashboard, icon: 'home' },
+        { id: 'attendance', label: t.attendance, icon: 'check-square' },
+        { id: 'children', label: t.children, icon: 'users', badge: alertCount > 0 ? alertCount : null },
+        { id: 'calendar', label: t.calendar, icon: 'calendar' },
+        { id: 'more', label: t.more, icon: 'layout-grid', badge: pendingReqCount > 0 ? pendingReqCount : null, isMore: true }
+      ];
+
+      // Secondary Modules inside Mobile Slide-Up "More" Drawer
+      const adminMoreModules = [
+        { id: 'karyakars', label: t.karyakars, icon: 'heart-handshake', color: 'text-amber-500 bg-amber-500/10' },
+        { id: 'gallery', label: t.gallery, icon: 'image', color: 'text-purple-500 bg-purple-500/10' },
+        { id: 'messaging', label: t.messaging, icon: 'bell', color: 'text-blue-500 bg-blue-500/10' },
+        { id: 'editRequests', label: t.editRequests, icon: 'file-edit', badge: pendingReqCount, color: 'text-orange-500 bg-orange-500/10' },
+        { id: 'reports', label: t.reports, icon: 'download', color: 'text-emerald-500 bg-emerald-500/10' },
+        { id: 'settings', label: t.settings, icon: 'settings', color: 'text-indigo-500 bg-indigo-500/10' }
+      ];
+
+      // Balak (Student) Navigation Items (Both Desktop Sidebar & Mobile Footer)
+      const balakNav = [
+        { id: 'myAttendance', label: t.myAttendance, icon: 'bar-chart-3' },
+        { id: 'calendar', label: t.calendar, icon: 'calendar' },
+        { id: 'myMessages', label: t.myMessages, icon: 'bell' },
+        { id: 'sabhaGallery', label: t.sabhaGallery, icon: 'image' },
+        { id: 'myProfile', label: t.myProfile, icon: 'user-circle' }
+      ];
+
+      const sidebarItems = state.currentUser.role === 'admin' ? adminAllNav : balakNav;
+      const footerItems = state.currentUser.role === 'admin' ? adminMobileFooter : balakNav;
+      const isSecondaryActive = adminMoreModules.some(m => m.id === state.activeTab);
+      const currentTitle = sidebarItems.find(i => i.id === state.activeTab)?.label || state.settings.mandalName;
+
+      root.innerHTML = `
+        <div class="min-h-screen flex flex-col md:flex-row">
+          <!-- DESKTOP & TABLET COLLAPSIBLE SIDEBAR (Hidden on Mobile < md) -->
+          <aside class="hidden md:flex flex-col sticky top-0 h-screen bg-indigo-950 text-white border-r border-indigo-900 transition-all duration-300 shrink-0 ${state.sidebarMini ? 'w-20' : 'w-64'}">
+            <div class="p-4 flex items-center justify-between border-b border-white/10">
+              <div class="flex items-center gap-3 overflow-hidden">
+                ${getMandalLogoHtml(38)}
+                ${!state.sidebarMini ? `
+                  <div class="truncate">
+                    <h2 class="font-bold text-sm text-amber-300 truncate">${escapeHtml(state.settings.mandalName)}</h2>
+                    <p class="text-[11px] text-indigo-200 truncate">${state.currentUser.role === 'admin' ? 'Sanchalak Portal' : escapeHtml(state.currentUser.balakId)}</p>
+                  </div>
+                ` : ''}
+              </div>
+              <button onclick="state.sidebarMini=!state.sidebarMini; render();" class="p-1.5 rounded-lg hover:bg-white/10 text-indigo-200" title="Toggle Mini Sidebar">
+                <i data-lucide="${state.sidebarMini ? 'chevron-right' : 'chevron-left'}" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <nav class="flex-1 overflow-y-auto custom-scrollbar py-4 px-2.5 space-y-1">
+              ${sidebarItems.map(item => {
+                const active = state.activeTab === item.id;
+                return `
+                  <button onclick="navigateTab('${item.id}')" title="${state.sidebarMini ? escapeHtml(item.label) : ''}" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition ${
+                    active ? 'bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-md' : 'text-indigo-100/80 hover:bg-white/10 hover:text-white'
+                  }">
+                    <div class="flex items-center gap-3 truncate">
+                      <i data-lucide="${item.icon}" class="w-5 h-5 shrink-0 ${active ? 'text-white' : 'text-amber-300/90'}"></i>
+                      ${!state.sidebarMini ? `<span class="truncate">${escapeHtml(item.label)}</span>` : ''}
+                    </div>
+                    ${!state.sidebarMini && item.badge ? `<span class="px-2 py-0.5 text-[11px] font-bold rounded-full text-white ${item.badgeColor}">${item.badge}</span>` : ''}
+                  </button>
+                `;
+              }).join('')}
+            </nav>
+
+            <div class="p-3 border-t border-white/10 space-y-2">
+              ${!state.sidebarMini ? `
+                <div class="px-3 py-2 rounded-xl bg-white/5 text-[11px] text-indigo-200">
+                  <div>Synced: ${escapeHtml(state.lastSyncTime)}</div>
+                </div>
+              ` : ''}
+              <button onclick="logoutUser()" class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-red-500/20 hover:bg-red-500/30 text-red-200 text-sm font-semibold transition">
+                <i data-lucide="log-out" class="w-4 h-4 shrink-0"></i>
+                ${!state.sidebarMini ? `<span>${escapeHtml(t.logout)}</span>` : ''}
+              </button>
+            </div>
+          </aside>
+
+          <!-- MAIN VIEWPORT AREA -->
+          <div class="flex-1 flex flex-col min-w-0">
+            <!-- Sticky Top Header Bar (Clean, No 'Live' Badge) -->
+            <header class="sticky top-0 z-30 px-4 sm:px-6 py-3 border-b border-slate-200 dark:border-slate-800 bg-indigo-950 md:bg-white/95 md:dark:bg-slate-900/95 text-white md:text-slate-900 md:dark:text-slate-100 backdrop-blur-md flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="md:hidden">${getMandalLogoHtml(34)}</div>
+                <div class="min-w-0">
+                  <h1 class="font-bold text-sm sm:text-lg text-amber-300 md:text-indigo-950 md:dark:text-amber-300 truncate">${escapeHtml(currentTitle)}</h1>
+                  <p class="text-[11px] text-indigo-200 md:text-slate-500 md:dark:text-slate-400 truncate">
+                    ${escapeHtml(state.settings.mandalName)}
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0">
+                <button onclick="toggleLanguage()" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-white/20 md:border-amber-300/80 bg-white/10 md:bg-amber-50/70 md:dark:bg-slate-800 md:dark:border-slate-700 text-amber-200 md:text-amber-900 md:dark:text-amber-300 flex items-center gap-1.5">
+                  <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+                  <span>${state.lang === 'en' ? 'ગુજરાતી' : 'English'}</span>
+                </button>
+                <button onclick="toggleDarkMode()" class="p-2 rounded-xl border border-white/20 md:border-slate-200 md:dark:border-slate-700 bg-white/10 md:bg-transparent">
+                  <i data-lucide="${state.darkMode ? 'sun' : 'moon'}" class="w-4 h-4 text-amber-300 md:text-indigo-900 md:dark:text-amber-400"></i>
+                </button>
+                <button onclick="logoutUser()" class="md:hidden p-2 rounded-xl bg-red-500/25 text-red-200" title="${escapeHtml(t.logout)}">
+                  <i data-lucide="log-out" class="w-4 h-4"></i>
+                </button>
+                <div class="hidden md:flex items-center gap-2 pl-2 border-l border-slate-200 dark:border-slate-700">
+                  <div class="w-8 h-8 rounded-full bg-gradient-to-br from-amber-500 to-indigo-900 text-white font-bold text-xs flex items-center justify-center">
+                    ${escapeHtml(state.currentUser.name.charAt(0))}
+                  </div>
+                  <div class="text-xs">
+                    <div class="font-bold">${escapeHtml(state.currentUser.name)}</div>
+                    <div class="text-slate-400 capitalize">${state.currentUser.role}</div>
+                  </div>
+                </div>
+              </div>
+            </header>
+
+            <!-- Scrollable Content Area -->
+            <main class="flex-1 p-3.5 sm:p-6 pb-24 md:pb-8 max-w-7xl w-full mx-auto">
+              ${renderActiveModule(t, absenceMap)}
+            </main>
+          </div>
+
+          <!-- MOBILE SLIDE-UP "MORE" SHEET (Mobile < md only) -->
+          ${state.currentUser.role === 'admin' && state.moreSheetOpen ? `
+            <div onclick="if(event.target===this) toggleMoreSheet(false)" class="md:hidden fixed inset-0 z-40 bg-black/60 backdrop-blur-xs flex items-end justify-center">
+              <div class="w-full rounded-t-3xl bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 p-5 pb-24 shadow-2xl">
+                <div class="w-12 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto mb-4"></div>
+                <div class="flex items-center justify-between mb-4">
+                  <h3 class="font-bold text-base text-indigo-950 dark:text-amber-300">Mandal Management Tools</h3>
+                  <button onclick="toggleMoreSheet(false)" class="p-2 rounded-full bg-slate-100 dark:bg-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                  ${adminMoreModules.map(m => {
+                    const active = state.activeTab === m.id;
+                    return `
+                      <button onclick="navigateTab('${m.id}')" class="relative p-3.5 rounded-2xl border text-center flex flex-col items-center justify-center gap-2 transition ${
+                        active ? 'border-amber-500 bg-amber-50/70 dark:bg-amber-950/30' : 'border-slate-200/80 dark:border-slate-800'
+                      }">
+                        ${m.badge ? `<span class="absolute top-2 right-2 px-1.5 py-0.5 text-[10px] font-extrabold rounded-full bg-red-500 text-white">${m.badge}</span>` : ''}
+                        <div class="w-11 h-11 rounded-2xl flex items-center justify-center ${m.color}">
+                          <i data-lucide="${m.icon}" class="w-5 h-5"></i>
+                        </div>
+                        <span class="text-xs font-bold leading-tight">${escapeHtml(m.label)}</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- FIXED MOBILE BOTTOM FOOTER NAVIGATION BAR (Mobile < md only) -->
+          <footer class="md:hidden fixed bottom-0 inset-x-0 z-50 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-1.5 pt-1.5 pb-safe shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+            <nav class="grid grid-cols-5 gap-1">
+              ${footerItems.map(tab => {
+                const active = tab.isMore ? (state.moreSheetOpen || isSecondaryActive) : (!state.moreSheetOpen && state.activeTab === tab.id);
+                const clickFn = tab.isMore ? 'toggleMoreSheet()' : `navigateTab('${tab.id}')`;
+                return `
+                  <button onclick="${clickFn}" class="relative flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl transition-all ${
+                    active ? 'text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40' : 'text-slate-500 dark:text-slate-400'
+                  }">
+                    ${tab.badge ? `<span class="absolute top-1 right-3 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[10px] font-extrabold flex items-center justify-center">${tab.badge}</span>` : ''}
+                    <i data-lucide="${tab.icon}" class="w-5 h-5 ${active ? 'stroke-[2.5]' : 'stroke-[2]'}"></i>
+                    <span class="text-[10px] font-bold mt-1 truncate max-w-full">${escapeHtml(tab.label)}</span>
+                  </button>
+                `;
+              }).join('')}
+            </nav>
+          </footer>
+        </div>
+      `;
+
+      lucide.createIcons();
+      mountChartsIfNeeded();
+    }
+
+    // =========================================================================
+    // 7. SINGLE UNIFIED LOGIN SCREEN (NO TABS, NO DEMO FILL, NO LIVE BADGE)
+    // =========================================================================
+    function renderUnifiedLoginScreen(t) {
+      return `
+        <div class="min-h-screen flex flex-col justify-between bg-gradient-to-br from-amber-50 via-orange-50/70 to-indigo-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+          <header class="w-full px-4 sm:px-8 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              ${getMandalLogoHtml(42)}
+              <div>
+                <h1 class="font-bold text-base sm:text-lg text-indigo-950 dark:text-amber-300">${escapeHtml(state.settings.mandalName)}</h1>
+                <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(state.settings.mandalSubtitle)}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="toggleLanguage()" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-amber-300 bg-white/80 dark:bg-slate-800 dark:border-slate-700 flex items-center gap-1.5">
+                <i data-lucide="globe" class="w-3.5 h-3.5 text-amber-600"></i>
+                ${state.lang === 'en' ? 'ગુજરાતી' : 'English'}
+              </button>
+              <button onclick="toggleDarkMode()" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800">
+                <i data-lucide="${state.darkMode ? 'sun' : 'moon'}" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </header>
+
+          <main class="flex-1 flex items-center justify-center px-4 py-8">
+            <div class="w-full max-w-md rounded-3xl shadow-2xl border border-amber-200/70 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 overflow-hidden">
+              <div class="bg-gradient-to-r from-indigo-950 via-indigo-900 to-amber-700 px-6 py-7 text-center text-white space-y-2.5">
+                <div class="flex justify-center">${getMandalLogoHtml(58)}</div>
+                <div>
+                  <h2 class="text-xl font-bold">${escapeHtml(state.settings.mandalName)}</h2>
+                  <p class="text-xs text-amber-200 mt-0.5">${escapeHtml(t.subtitle)}</p>
+                </div>
+              </div>
+
+              <form onsubmit="submitLogin(event)" class="p-6 sm:p-7 space-y-4">
+                <div class="text-center pb-1">
+                  <h3 class="text-sm font-bold uppercase tracking-wider text-indigo-950 dark:text-amber-300">${escapeHtml(t.signInTitle)}</h3>
+                </div>
+
+                <div id="login-error-box" class="hidden p-3 rounded-xl bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-800 text-xs text-red-700 dark:text-red-300 font-medium flex items-center gap-2">
+                  <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0"></i>
+                  <span id="login-error-text"></span>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                    ${escapeHtml(t.userIdLabel)}
+                  </label>
+                  <input id="login-username" type="text" autocomplete="username" required placeholder="${escapeHtml(t.userIdPlaceholder)}" class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-amber-500" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                    ${escapeHtml(t.passwordLabel)}
+                  </label>
+                  <div class="relative">
+                    <input id="login-password" type="${state.showLoginPass ? 'text' : 'password'}" autocomplete="current-password" required placeholder="••••••••" class="w-full pl-4 pr-11 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-amber-500" />
+                    <button type="button" onclick="toggleLoginPasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200" aria-label="Toggle Password Visibility">
+                      <i data-lucide="${state.showLoginPass ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-bold text-sm shadow-lg shadow-amber-500/25 transition flex items-center justify-center gap-2">
+                  <i data-lucide="lock" class="w-4 h-4"></i>
+                  <span>${escapeHtml(t.signInBtn)}</span>
+                </button>
+              </form>
+            </div>
+          </main>
+
+          <footer class="py-4 px-6 text-center text-xs text-slate-500">
+            ${escapeHtml(state.settings.mandalName)} • Management System
+          </footer>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. MODULE RENDERERS
+    // =========================================================================
+    function renderActiveModule(t, absenceMap) {
+      if (state.currentUser.role === 'balak') {
+        return renderBalakPortal();
+      }
+      switch (state.activeTab) {
+        case 'dashboard': return renderDashboard(t, absenceMap);
+        case 'children': return renderChildrenModule(t, absenceMap);
+        case 'attendance': return renderAttendanceModule(t);
+        case 'calendar': return renderCalendarModule(true);
+        case 'karyakars': return renderKaryakarModule();
+        case 'gallery': return renderGalleryModule(true);
+        case 'messaging': return renderMessagingModule();
+        case 'editRequests': return renderEditRequestsModule();
+        case 'reports': return renderReportsModule(t);
+        case 'settings': return renderSettingsModule();
+        default: return renderDashboard(t, absenceMap);
+      }
+    }
+
+    function getFilteredDashboardData() {
+      const kids = state.dashStdFilter === 'all'
+        ? state.children
+        : state.children.filter(c => String(c.standard) === String(state.dashStdFilter));
+      const lockedSabhas = state.sabhas
+        .filter(s => {
+          if (s.status !== 'locked') return false;
+          if (state.dashDateFrom && s.date < state.dashDateFrom) return false;
+          if (state.dashDateTo && s.date > state.dashDateTo) return false;
+          return true;
+        })
+        .sort((a, b) => a.date.localeCompare(b.date));
+      return { kids, lockedSabhas };
+    }
+
+    function renderDashboard(t, absenceMap) {
+      const { kids, lockedSabhas } = getFilteredDashboardData();
+      let totalP = 0, totalA = 0;
+      lockedSabhas.forEach(s => {
+        kids.forEach(c => {
+          if (s.attendance?.[c.balakId] === true) totalP++;
+          else if (s.attendance?.[c.balakId] === false) totalA++;
+        });
+      });
+      const pct = (totalP + totalA) > 0 ? Math.round((totalP / (totalP + totalA)) * 100) : 0;
+      const alertCount = Object.values(absenceMap).filter(v => v >= state.settings.consecutiveAbsenceThreshold).length;
+
+      return `
+        <div class="space-y-6">
+          <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="text-xs font-bold uppercase text-amber-600 flex items-center gap-1.5"><i data-lucide="filter" class="w-4 h-4"></i> Filters:</span>
+              <select onchange="state.dashStdFilter=this.value; render();" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs font-semibold">
+                <option value="all" ${state.dashStdFilter==='all'?'selected':''}>All Standards (1–8)</option>
+                ${[1,2,3,4,5,6,7,8].map(s => `<option value="${s}" ${String(state.dashStdFilter)===String(s)?'selected':''}>Standard ${s}</option>`).join('')}
+              </select>
+              <input type="date" value="${state.dashDateFrom}" onchange="state.dashDateFrom=this.value; render();" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs" />
+              <input type="date" value="${state.dashDateTo}" onchange="state.dashDateTo=this.value; render();" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs" />
+            </div>
+            <button onclick="navigateTab('attendance')" class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 text-white text-xs font-bold shadow-sm flex items-center gap-1.5">
+              <i data-lucide="plus" class="w-4 h-4"></i> Take Today's Sabha Attendance
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+              <div class="flex items-center justify-between text-slate-400 mb-2"><span class="text-xs font-semibold uppercase">${t.totalBalaks}</span><i data-lucide="users" class="w-5 h-5 text-indigo-600"></i></div>
+              <div class="text-2xl font-extrabold">${kids.length}</div>
+              <div class="text-xs text-emerald-500 mt-1">Active Registered Balaks</div>
+            </div>
+            <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+              <div class="flex items-center justify-between text-slate-400 mb-2"><span class="text-xs font-semibold uppercase">${t.totalKaryakars}</span><i data-lucide="heart-handshake" class="w-5 h-5 text-amber-500"></i></div>
+              <div class="text-2xl font-extrabold">${state.karyakars.length}</div>
+              <div class="text-xs text-slate-400 mt-1">Dedicated Seva Team</div>
+            </div>
+            <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+              <div class="flex items-center justify-between text-slate-400 mb-2"><span class="text-xs font-semibold uppercase">${t.totalSabhas}</span><i data-lucide="calendar" class="w-5 h-5 text-purple-500"></i></div>
+              <div class="text-2xl font-extrabold">${lockedSabhas.length}</div>
+              <div class="text-xs text-slate-400 mt-1">Completed & Locked</div>
+            </div>
+            <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+              <div class="flex items-center justify-between text-slate-400 mb-2"><span class="text-xs font-semibold uppercase">${t.avgAttendance}</span><i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-500"></i></div>
+              <div class="text-2xl font-extrabold text-emerald-500">${pct}%</div>
+              <div class="text-xs text-slate-400 mt-1">${totalP} Present / ${totalA} Absent</div>
+            </div>
+            <div onclick="navigateTab('children')" class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 cursor-pointer hover:border-red-400 transition">
+              <div class="flex items-center justify-between text-slate-400 mb-2"><span class="text-xs font-semibold uppercase">${t.absenceAlerts}</span><i data-lucide="alert-triangle" class="w-5 h-5 text-red-500"></i></div>
+              <div class="text-2xl font-extrabold text-red-500">${alertCount}</div>
+              <div class="text-xs text-red-400 mt-1">Needs Sampark Follow-up →</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+              <h3 class="font-bold text-sm mb-1">Sabha-wise Present & Absent Comparison</h3>
+              <p class="text-xs text-slate-400 mb-4">Displays both Present and Absent counts per Sabha</p>
+              <div class="h-64"><canvas id="chart-sabha-comp"></canvas></div>
+            </div>
+            <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+              <h3 class="font-bold text-sm mb-1">Monthly Attendance Trend</h3>
+              <p class="text-xs text-slate-400 mb-4">Monthly presence vs absence progression</p>
+              <div class="h-64"><canvas id="chart-monthly"></canvas></div>
+            </div>
+            <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+              <h3 class="font-bold text-sm mb-1">Standard-wise Attendance % (Std 1–8)</h3>
+              <p class="text-xs text-slate-400 mb-4">Average attendance percentage by school standard</p>
+              <div class="h-64"><canvas id="chart-standard"></canvas></div>
+            </div>
+            <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+              <h3 class="font-bold text-sm mb-1">Overall Present vs Absent Ratio</h3>
+              <p class="text-xs text-slate-400 mb-4">Distribution across all filtered records</p>
+              <div class="h-64 flex justify-center"><canvas id="chart-pie"></canvas></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function mountChartsIfNeeded() {
+      if (state.currentUser?.role === 'admin' && state.activeTab === 'dashboard') {
+        const { kids, lockedSabhas } = getFilteredDashboardData();
+        const sabhaLabels = lockedSabhas.map(s => s.date.slice(5));
+        const presentArr = lockedSabhas.map(s => kids.filter(c => s.attendance?.[c.balakId] === true).length);
+        const absentArr = lockedSabhas.map(s => kids.filter(c => s.attendance?.[c.balakId] === false).length);
+
+        const ctx1 = document.getElementById('chart-sabha-comp');
+        if (ctx1) {
+          activeCharts.push(new Chart(ctx1, {
+            type: 'bar',
+            data: {
+              labels: sabhaLabels,
+              datasets: [
+                { label: 'Present', data: presentArr, backgroundColor: '#10B981', borderRadius: 6 },
+                { label: 'Absent', data: absentArr, backgroundColor: '#EF4444', borderRadius: 6 }
+              ]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+          }));
+        }
+
+        const monthMap = {};
+        lockedSabhas.forEach(s => {
+          const ym = s.date.slice(0, 7);
+          if (!monthMap[ym]) monthMap[ym] = { p: 0, a: 0 };
+          kids.forEach(c => {
+            if (s.attendance?.[c.balakId] === true) monthMap[ym].p++;
+            else if (s.attendance?.[c.balakId] === false) monthMap[ym].a++;
+          });
+        });
+        const mKeys = Object.keys(monthMap).sort();
+        const ctx2 = document.getElementById('chart-monthly');
+        if (ctx2) {
+          activeCharts.push(new Chart(ctx2, {
+            type: 'line',
+            data: {
+              labels: mKeys,
+              datasets: [
+                { label: 'Present', data: mKeys.map(k => monthMap[k].p), borderColor: '#F59E0B', backgroundColor: 'rgba(245,158,11,0.2)', fill: true, tension: 0.35 },
+                { label: 'Absent', data: mKeys.map(k => monthMap[k].a), borderColor: '#6366F1', backgroundColor: 'rgba(99,102,241,0.15)', fill: true, tension: 0.35 }
+              ]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+          }));
+        }
+
+        const stds = [1, 2, 3, 4, 5, 6, 7, 8];
+        const stdPcts = stds.map(std => {
+          const sk = state.children.filter(c => Number(c.standard) === std);
+          let p = 0, tot = 0;
+          lockedSabhas.forEach(s => sk.forEach(c => {
+            if (s.attendance?.[c.balakId] !== undefined) { tot++; if (s.attendance[c.balakId]) p++; }
+          }));
+          return tot > 0 ? Math.round((p / tot) * 100) : 0;
+        });
+        const ctx3 = document.getElementById('chart-standard');
+        if (ctx3) {
+          activeCharts.push(new Chart(ctx3, {
+            type: 'bar',
+            data: {
+              labels: stds.map(s => `Std ${s}`),
+              datasets: [{ label: 'Attendance %', data: stdPcts, backgroundColor: '#4F46E5', borderRadius: 6 }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 100 } } }
+          }));
+        }
+
+        const totalP = presentArr.reduce((a, b) => a + b, 0);
+        const totalA = absentArr.reduce((a, b) => a + b, 0);
+        const ctx4 = document.getElementById('chart-pie');
+        if (ctx4) {
+          activeCharts.push(new Chart(ctx4, {
+            type: 'doughnut',
+            data: {
+              labels: ['Present', 'Absent'],
+              datasets: [{ data: [totalP, totalA], backgroundColor: ['#10B981', '#EF4444'] }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+          }));
+        }
+      } else if (state.currentUser?.role === 'balak' && state.activeTab === 'myAttendance') {
+        const locked = [...state.sabhas].filter(s => s.status === 'locked').sort((a, b) => a.date.localeCompare(b.date));
+        const ctxB = document.getElementById('chart-balak-progress');
+        if (ctxB) {
+          activeCharts.push(new Chart(ctxB, {
+            type: 'bar',
+            data: {
+              labels: locked.map(s => s.date),
+              datasets: [{
+                label: 'Attendance (100 = Present)',
+                data: locked.map(s => s.attendance?.[state.currentUser.balakId] ? 100 : 0),
+                backgroundColor: locked.map(s => s.attendance?.[state.currentUser.balakId] ? '#10B981' : '#EF4444'),
+                borderRadius: 6
+              }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 100 } } }
+          }));
+        }
+      }
+    }
+
+    // --- MODULE B: CHILD MASTER DATA ---
+    function renderChildrenModule(t, absenceMap) {
+      const list = state.children
+        .filter(c => {
+          if (state.childStdFilter !== 'all' && String(c.standard) !== String(state.childStdFilter)) return false;
+          if (!state.childSearch.trim()) return true;
+          const q = state.childSearch.toLowerCase();
+          return c.name.toLowerCase().includes(q) || c.balakId.toLowerCase().includes(q) || c.mobile.includes(q) || c.address.toLowerCase().includes(q);
+        })
+        .sort((a, b) => {
+          if (state.childSort === 'az') return a.name.localeCompare(b.name);
+          if (state.childSort === 'za') return b.name.localeCompare(a.name);
+          return a.balakId.localeCompare(b.balakId);
+        });
+
+      return `
+        <div class="space-y-5">
+          <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+            <div class="flex flex-1 flex-wrap items-center gap-2.5">
+              <div class="relative flex-1 min-w-[200px]">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input type="text" value="${escapeHtml(state.childSearch)}" oninput="state.childSearch=this.value; render();" placeholder="Search by name, ID, mobile, or address..." class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm outline-none" />
+              </div>
+              <select onchange="state.childStdFilter=this.value; render();" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs font-semibold">
+                <option value="all" ${state.childStdFilter==='all'?'selected':''}>All Standards (1–8)</option>
+                ${[1,2,3,4,5,6,7,8].map(s => `<option value="${s}" ${String(state.childStdFilter)===String(s)?'selected':''}>Std ${s}</option>`).join('')}
+              </select>
+              <select onchange="state.childSort=this.value; render();" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs font-semibold">
+                <option value="az" ${state.childSort==='az'?'selected':''}>Sort: A → Z</option>
+                <option value="za" ${state.childSort==='za'?'selected':''}>Sort: Z → A</option>
+                <option value="id" ${state.childSort==='id'?'selected':''}>Sort: Balak ID</option>
+              </select>
+            </div>
+            <button onclick="openChildFormModal()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 text-white font-bold text-xs sm:text-sm shadow-md flex items-center justify-center gap-2">
+              <i data-lucide="user-plus" class="w-4 h-4"></i> ${escapeHtml(t.addChild)}
+            </button>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/60 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <th class="py-3.5 px-4">Balak ID</th>
+                    <th class="py-3.5 px-4">Child Name & Alerts</th>
+                    <th class="py-3.5 px-4">Std</th>
+                    <th class="py-3.5 px-4">Mobile</th>
+                    <th class="py-3.5 px-4">Credentials</th>
+                    <th class="py-3.5 px-4">Address</th>
+                    <th class="py-3.5 px-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+                  ${list.length === 0 ? `<tr><td colspan="7" class="py-12 text-center text-slate-400">No Balaks found. Click "${escapeHtml(t.addChild)}" to add records.</td></tr>` : list.map(c => {
+                    const streak = absenceMap[c.balakId] || 0;
+                    return `
+                      <tr class="hover:bg-amber-50/40 dark:hover:bg-slate-800/40 transition">
+                        <td class="py-3 px-4 font-mono font-bold text-indigo-600 dark:text-amber-400 text-xs">${escapeHtml(c.balakId)}</td>
+                        <td class="py-3 px-4">
+                          <div class="font-bold">${escapeHtml(c.name)}</div>
+                          ${streak >= state.settings.consecutiveAbsenceThreshold ? `<span class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full bg-red-100 dark:bg-red-950 text-red-700 dark:text-red-300 text-[10px] font-bold"><i data-lucide="alert-triangle" class="w-3 h-3"></i> ${streak} Consecutive Absences!</span>` : ''}
+                        </td>
+                        <td class="py-3 px-4"><span class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-800 dark:text-indigo-300 text-xs font-bold">Std ${c.standard}</span></td>
+                        <td class="py-3 px-4 font-mono text-xs">${escapeHtml(c.mobile)}</td>
+                        <td class="py-3 px-4 text-xs">
+                          <div>User: <strong>${escapeHtml(c.username)}</strong></div>
+                          <div class="text-slate-400">Pass: <span class="font-mono">${escapeHtml(c.password)}</span></div>
+                        </td>
+                        <td class="py-3 px-4 text-xs text-slate-500 max-w-xs truncate">${escapeHtml(c.address)}</td>
+                        <td class="py-3 px-4 text-right">
+                          <div class="inline-flex items-center gap-1.5">
+                            <button onclick="openQrPassModal('${c.id}')" title="QR Pass" class="p-2 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300"><i data-lucide="qr-code" class="w-4 h-4"></i></button>
+                            <button onclick="openChildFormModal('${c.id}')" title="Edit" class="p-2 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
+                            <button onclick="confirmDeleteChildModal('${c.id}')" title="Delete" class="p-2 rounded-lg bg-red-50 dark:bg-red-950/50 text-red-600 dark:text-red-300"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                          </div>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- MODULE C: SABHA ATTENDANCE ---
+    function renderAttendanceModule(t) {
+      const activeSabha = state.sabhas.find(s => s.id === state.selectedSabhaId) || state.sabhas[0];
+      if (activeSabha && !state.selectedSabhaId) state.selectedSabhaId = activeSabha.id;
+
+      let present = 0;
+      const absentList = [];
+      if (activeSabha) {
+        state.children.forEach(c => {
+          if (activeSabha.attendance?.[c.balakId] === true) present++;
+          else absentList.push(c);
+        });
+      }
+      const total = state.children.length;
+      const absent = total - present;
+      const pct = total > 0 ? Math.round((present / total) * 100) : 0;
+
+      return `
+        <div class="space-y-5">
+          <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-3">
+              <label class="text-xs font-bold uppercase text-slate-400">Select Sabha:</label>
+              <select onchange="state.selectedSabhaId=this.value; render();" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm font-semibold min-w-[240px]">
+                ${state.sabhas.map(s => `<option value="${s.id}" ${s.id===activeSabha?.id?'selected':''}>${s.date} • ${escapeHtml(s.type)} (${s.status.toUpperCase()})</option>`).join('')}
+              </select>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              ${state.settings.enableQrAttendance && activeSabha && activeSabha.status !== 'locked' ? `
+                <button onclick="openQrCheckInModal()" class="px-3.5 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-xs font-bold flex items-center gap-1.5">
+                  <i data-lucide="qr-code" class="w-4 h-4"></i> ${escapeHtml(t.qrScanner)}
+                </button>
+              ` : ''}
+              <button onclick="openCreateSabhaModal()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 text-white text-xs font-bold shadow-sm flex items-center gap-1.5">
+                <i data-lucide="plus" class="w-4 h-4"></i> Add New Sabha
+              </button>
+            </div>
+          </div>
+
+          ${activeSabha ? `
+            <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+              <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                  <div class="flex flex-wrap items-center gap-2 mb-1">
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${activeSabha.type==='Divya Sabha' ? 'bg-amber-100 text-amber-800' : 'bg-indigo-100 text-indigo-800'}">${escapeHtml(activeSabha.type)}</span>
+                    <span class="text-xs font-semibold text-slate-500">${activeSabha.date} • ${activeSabha.scheduledTime}</span>
+                    ${activeSabha.status === 'locked' ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold"><i data-lucide="lock" class="w-3 h-3"></i> Attendance Locked</span>` : ''}
+                  </div>
+                  <h2 class="text-lg font-bold">${escapeHtml(activeSabha.topic)}</h2>
+                  ${activeSabha.notes ? `<p class="text-xs text-slate-500 mt-1">${escapeHtml(activeSabha.notes)}</p>` : ''}
+                  <div class="flex flex-wrap gap-4 mt-2 text-[11px] text-slate-400">
+                    <span>Start Time: <strong>${activeSabha.startTime ? new Date(activeSabha.startTime).toLocaleTimeString() : 'Not Started'}</strong></span>
+                    <span>End Time: <strong>${activeSabha.endTime ? new Date(activeSabha.endTime).toLocaleTimeString() : 'In Progress'}</strong></span>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                  ${activeSabha.status !== 'locked' ? `
+                    <button onclick="startSabhaSession('${activeSabha.id}')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                      <i data-lucide="play" class="w-4 h-4"></i> ${escapeHtml(t.startSabha)}
+                    </button>
+                    <button onclick="endAndLockSabha('${activeSabha.id}')" class="px-4 py-2.5 rounded-xl bg-indigo-900 hover:bg-indigo-950 text-amber-300 text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                      <i data-lucide="square" class="w-4 h-4"></i> ${escapeHtml(t.endSabha)}
+                    </button>
+                  ` : `
+                    <button onclick="openUnlockAuditModal('${activeSabha.id}')" class="px-4 py-2.5 rounded-xl border border-amber-400 text-amber-700 dark:text-amber-300 text-xs font-bold flex items-center gap-1.5">
+                      <i data-lucide="unlock" class="w-4 h-4"></i> Unlock to Edit (Audit Logged)
+                    </button>
+                  `}
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-4 border-t border-slate-100 dark:border-slate-800">
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60"><div class="text-[11px] text-slate-400 uppercase font-bold">Total Children</div><div class="text-xl font-extrabold mt-0.5">${total}</div></div>
+                <div class="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30"><div class="text-[11px] text-emerald-600 uppercase font-bold">Present Count</div><div class="text-xl font-extrabold text-emerald-600 mt-0.5">${present}</div></div>
+                <div class="p-3 rounded-xl bg-red-50/70 dark:bg-red-950/30"><div class="text-[11px] text-red-600 uppercase font-bold">Absent Count</div><div class="text-xl font-extrabold text-red-600 mt-0.5">${absent}</div></div>
+                <div class="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/30"><div class="text-[11px] text-amber-700 dark:text-amber-400 uppercase font-bold">Attendance %</div><div class="text-xl font-extrabold text-amber-600 mt-0.5">${pct}%</div></div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+              <div class="lg:col-span-2 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+                <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                  <h3 class="font-bold text-sm">Sabha Roll Call (Child Name & Present Checkbox)</h3>
+                  <span class="text-xs text-slate-400">${present} / ${total} Checked</span>
+                </div>
+                <div class="divide-y divide-slate-100 dark:divide-slate-800">
+                  ${state.children.map(c => {
+                    const isP = Boolean(activeSabha.attendance?.[c.balakId]);
+                    return `
+                      <div onclick="toggleChildAttendance('${activeSabha.id}', '${c.balakId}')" class="flex items-center justify-between px-5 py-3.5 cursor-pointer transition select-none ${isP ? 'bg-emerald-50/40 dark:bg-emerald-950/20' : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'}">
+                        <div class="font-bold text-sm">${escapeHtml(c.name)}</div>
+                        <div class="flex items-center gap-3">
+                          <span class="text-xs font-bold ${isP ? 'text-emerald-600' : 'text-slate-400'}">${isP ? 'PRESENT' : 'ABSENT'}</span>
+                          <div class="w-6 h-6 rounded-lg border-2 flex items-center justify-center ${isP ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 dark:border-slate-600'}">
+                            ${isP ? '<i data-lucide="check" class="w-4 h-4"></i>' : ''}
+                          </div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 h-fit">
+                <h3 class="font-bold text-sm text-red-600 flex items-center gap-2 mb-3"><i data-lucide="alert-triangle" class="w-4 h-4"></i> Absent Children List (${absent})</h3>
+                ${absentList.length === 0 ? `<div class="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 text-xs text-emerald-700 font-medium">100% Full Attendance! Every Balak is present today.</div>` : `
+                  <div class="space-y-2.5">
+                    ${absentList.map(c => `
+                      <div class="p-3 rounded-xl border border-red-100 dark:border-red-900/40 bg-red-50/40 dark:bg-red-950/20 flex items-center justify-between">
+                        <div>
+                          <div class="font-bold text-xs">${escapeHtml(c.name)}</div>
+                          <div class="text-[11px] text-slate-500">${escapeHtml(c.balakId)} • Std ${c.standard}</div>
+                        </div>
+                        <a href="tel:${c.mobile}" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-indigo-700 dark:text-amber-300 flex items-center gap-1">
+                          <i data-lucide="phone" class="w-3 h-3"></i> ${c.mobile}
+                        </a>
+                      </div>
+                    `).join('')}
+                  </div>
+                `}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // --- MODULE D: INTERACTIVE CALENDAR ---
+    function renderCalendarModule(isAdmin) {
+      const y = state.calendarMonth.getFullYear();
+      const m = state.calendarMonth.getMonth();
+      const firstDay = new Date(y, m, 1).getDay();
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      const mapByDate = {};
+      state.sabhas.forEach(s => { mapByDate[s.date] = s; });
+
+      let cellsHtml = '';
+      for (let i = 0; i < firstDay; i++) {
+        cellsHtml += `<div class="h-24 rounded-xl bg-slate-50/40 dark:bg-slate-800/20"></div>`;
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const sabha = mapByDate[dateStr];
+        cellsHtml += `
+          <div onclick="openCalendarDateModal('${dateStr}', ${isAdmin})" class="h-24 p-2 rounded-xl border cursor-pointer transition flex flex-col justify-between overflow-hidden ${
+            sabha
+              ? sabha.type === 'Divya Sabha' ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-400' : 'bg-indigo-50 dark:bg-indigo-950/40 border-indigo-400'
+              : 'border-slate-200/70 dark:border-slate-800 hover:border-amber-300'
+          }">
+            <span class="text-xs font-bold">${d}</span>
+            ${sabha ? `
+              <div class="space-y-0.5">
+                <span class="block text-[10px] font-extrabold uppercase truncate text-amber-700 dark:text-amber-300">${escapeHtml(sabha.type)}</span>
+                <span class="block text-[10px] truncate text-slate-600 dark:text-slate-300">${escapeHtml(sabha.topic)}</span>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      return `
+        <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+          <div class="flex items-center justify-between mb-5">
+            <h3 class="text-lg font-bold">${state.calendarMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</h3>
+            <div class="flex items-center gap-2">
+              <button onclick="shiftCalendarMonth(-1)" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+              <button onclick="state.calendarMonth=new Date(); render();" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">Today</button>
+              <button onclick="shiftCalendarMonth(1)" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+            </div>
+          </div>
+          <div class="grid grid-cols-7 gap-2 text-center text-xs font-bold text-slate-400 pb-2">
+            ${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => `<div>${d}</div>`).join('')}
+          </div>
+          <div class="grid grid-cols-7 gap-2">${cellsHtml}</div>
+        </div>
+      `;
+    }
+
+    // --- MODULE E: KARYAKAR MANAGEMENT ---
+    function renderKaryakarModule() {
+      const list = state.karyakars.filter(k => {
+        if (state.karyakarRoleFilter !== 'all' && k.role !== state.karyakarRoleFilter) return false;
+        if (!state.karyakarSearch.trim()) return true;
+        const q = state.karyakarSearch.toLowerCase();
+        return k.name.toLowerCase().includes(q) || k.mobile.includes(q) || k.role.toLowerCase().includes(q);
+      });
+
+      return `
+        <div class="space-y-5">
+          <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2.5 flex-1">
+              <div class="relative flex-1 min-w-[200px]">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input type="text" value="${escapeHtml(state.karyakarSearch)}" oninput="state.karyakarSearch=this.value; render();" placeholder="Search Karyakar by name, mobile, or role..." class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm" />
+              </div>
+              <select onchange="state.karyakarRoleFilter=this.value; render();" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs font-semibold">
+                <option value="all" ${state.karyakarRoleFilter==='all'?'selected':''}>All Roles</option>
+                <option value="Sanchalak" ${state.karyakarRoleFilter==='Sanchalak'?'selected':''}>Sanchalak</option>
+                <option value="Sah-Sanchalak" ${state.karyakarRoleFilter==='Sah-Sanchalak'?'selected':''}>Sah-Sanchalak</option>
+                <option value="Other" ${state.karyakarRoleFilter==='Other'?'selected':''}>Other</option>
+              </select>
+            </div>
+            <button onclick="openKaryakarFormModal()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 text-white text-xs font-bold flex items-center gap-1.5">
+              <i data-lucide="plus" class="w-4 h-4"></i> Add Karyakar
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            ${list.map(k => `
+              <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center gap-3.5 mb-3">
+                    ${k.photo ? `<img src="${k.photo}" class="w-14 h-14 rounded-2xl object-cover border border-amber-400" />` : `<div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-900 to-amber-600 text-white font-bold text-xl flex items-center justify-center">${escapeHtml(k.name.charAt(0))}</div>`}
+                    <div>
+                      <span class="px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 text-[11px] font-bold">${escapeHtml(k.role)}</span>
+                      <h4 class="font-bold text-base mt-1">${escapeHtml(k.name)}</h4>
+                      <p class="text-xs text-slate-400">${escapeHtml(k.standard)}</p>
+                    </div>
+                  </div>
+                  <div class="space-y-1 text-xs text-slate-500">
+                    <div>Mobile: <strong>${escapeHtml(k.mobile)}</strong></div>
+                    <div>Email: <strong>${escapeHtml(k.email || 'N/A')}</strong></div>
+                    <div class="truncate">Address: ${escapeHtml(k.address)}</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 mt-4 pt-3 border-t border-slate-100 dark:border-slate-800">
+                  <button onclick="viewKaryakarProfile('${k.id}')" class="flex-1 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-bold">View 16-Q Profile</button>
+                  <button onclick="openKaryakarFormModal('${k.id}')" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- MODULE F: UTSAV & CLOUD MEDIA GALLERY ---
+    function renderGalleryModule(isAdmin) {
+      return `
+        <div class="space-y-6">
+          ${isAdmin ? `
+            <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between">
+              <div>
+                <h3 class="font-bold text-sm">Utsav & Celebration Cloud Archive</h3>
+                <p class="text-xs text-slate-400">Permanent cloud storage for photos & videos across all devices</p>
+              </div>
+              <button onclick="openAddUtsavModal()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 text-white text-xs font-bold flex items-center gap-1.5">
+                <i data-lucide="plus" class="w-4 h-4"></i> Add New Utsav
+              </button>
+            </div>
+          ` : ''}
+
+          ${state.utsavs.map(ev => `
+            <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+              <div class="flex items-center justify-between mb-2">
+                <span class="px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 text-xs font-bold">${ev.date}</span>
+                ${isAdmin ? `<button onclick="deleteUtsav('${ev.id}')" class="text-xs text-red-500 hover:underline">Delete Event</button>` : ''}
+              </div>
+              <h3 class="text-lg font-bold">${escapeHtml(ev.title)}</h3>
+              <p class="text-xs text-slate-500 mt-1 mb-4">${escapeHtml(ev.description)}</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                ${(ev.media || []).map(m => `
+                  <div onclick="openMediaLightbox('${escapeHtml(m.url)}', '${m.type}', '${escapeHtml(m.caption)}')" class="group relative rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 aspect-video cursor-pointer bg-slate-100 dark:bg-slate-800">
+                    ${m.type === 'video' ? `<video src="${m.url}" class="w-full h-full object-cover"></video>` : `<img src="${m.url}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />`}
+                    <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-3 text-white text-xs font-medium">${escapeHtml(m.caption)}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // --- MODULE G: NEWS & TARGETED MESSAGING ---
+    function renderMessagingModule() {
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 h-fit">
+            <h3 class="font-bold text-base mb-4">Compose News / Targeted Message</h3>
+            <form onsubmit="submitBroadcastMessage(event)" class="space-y-3 text-sm">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Category</label>
+                <select id="msg-category" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent">
+                  <option value="Public News">Public News</option>
+                  <option value="Personal Message">Personal Message</option>
+                  <option value="Invitation">Invitation</option>
+                  <option value="Important Announcement">Important Announcement</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Recipients</label>
+                <select id="msg-target-type" onchange="document.getElementById('msg-recipient-box').classList.toggle('hidden', this.value==='all')" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent">
+                  <option value="all">All Children (Broadcast)</option>
+                  <option value="specific">One Specific Child</option>
+                  <option value="multiple">Multiple Selected Children</option>
+                </select>
+              </div>
+              <div id="msg-recipient-box" class="hidden max-h-40 overflow-y-auto p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 space-y-1.5">
+                ${state.children.map(c => `
+                  <label class="flex items-center gap-2 text-xs cursor-pointer">
+                    <input type="checkbox" name="msg-balak-ids" value="${c.balakId}" />
+                    <span class="font-mono font-bold text-indigo-600">${c.balakId}</span>
+                    <span>${escapeHtml(c.name)}</span>
+                  </label>
+                `).join('')}
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Headline *</label>
+                <input id="msg-title" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Message Body *</label>
+                <textarea id="msg-body" rows="4" required class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent"></textarea>
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 text-white font-bold text-xs shadow-md">Send & Publish</button>
+            </form>
+          </div>
+
+          <div class="lg:col-span-2 space-y-3">
+            <h3 class="font-bold text-sm uppercase text-slate-400">Published News & Targeted Dispatches</h3>
+            ${state.messages.map(m => `
+              <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-bold">${escapeHtml(m.category)}</span>
+                  <span class="text-xs text-slate-400">${escapeHtml(m.createdAt)}</span>
+                </div>
+                <h4 class="font-bold text-base">${escapeHtml(m.title)}</h4>
+                <p class="text-xs text-slate-500 mt-1">${escapeHtml(m.body)}</p>
+                <div class="mt-3 pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] font-semibold text-amber-600">
+                  Recipients: ${m.targetType === 'all' ? 'All Balaks' : escapeHtml(m.targetBalakIds.join(', '))}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- MODULE H: PROFILE EDIT REQUESTS ---
+    function renderEditRequestsModule() {
+      return `
+        <div class="space-y-4">
+          ${state.editRequests.length === 0 ? `<div class="p-12 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-center text-slate-400">No profile edit requests submitted yet.</div>` : state.editRequests.map(req => `
+            <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div>
+                  <span class="font-mono text-xs font-bold text-indigo-600 mr-2">${escapeHtml(req.balakId)}</span>
+                  <span class="font-bold text-base">${escapeHtml(req.balakName)}</span>
+                  <span class="text-xs text-slate-400 ml-2">• ${escapeHtml(req.submittedAt)}</span>
+                </div>
+                <span class="px-3 py-1 rounded-full text-xs font-bold uppercase ${req.status==='pending' ? 'bg-amber-100 text-amber-800' : req.status==='approved' ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}">${req.status}</span>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                <div class="p-3.5 rounded-xl bg-red-50/50 dark:bg-red-950/20 border border-red-200/60">
+                  <div class="font-bold text-red-600 uppercase mb-1.5">Old Master Information</div>
+                  <div>Mobile: <strong>${escapeHtml(req.oldData.mobile)}</strong></div>
+                  <div>Address: <strong>${escapeHtml(req.oldData.address)}</strong></div>
+                  <div>Standard: <strong>Std ${req.oldData.standard}</strong></div>
+                </div>
+                <div class="p-3.5 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200/60">
+                  <div class="font-bold text-emerald-600 uppercase mb-1.5">Requested New Information</div>
+                  <div>Mobile: <strong>${escapeHtml(req.newData.mobile)}</strong></div>
+                  <div>Address: <strong>${escapeHtml(req.newData.address)}</strong></div>
+                  <div>Standard: <strong>Std ${req.newData.standard}</strong></div>
+                </div>
+              </div>
+              ${req.reason ? `<p class="text-xs text-slate-500 mt-3">Reason: "${escapeHtml(req.reason)}"</p>` : ''}
+              ${req.status === 'pending' ? `
+                <div class="flex justify-end gap-2.5 mt-4 pt-3 border-t border-slate-100 dark:border-slate-800">
+                  <button onclick="decideEditRequest('${req.id}', 'rejected')" class="px-4 py-2 rounded-xl border border-red-300 text-red-600 text-xs font-bold">Reject Request</button>
+                  <button onclick="decideEditRequest('${req.id}', 'approved')" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Approve & Update Master DB</button>
+                </div>
+              ` : ''}
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // --- MODULE I: EXCEL & PDF REPORTS ---
+    function getReportFilteredData() {
+      const locked = [...state.sabhas].filter(s => s.status === 'locked').sort((a, b) => a.date.localeCompare(b.date));
+      let sabhas = locked;
+      if (state.reportFilterMode === 'sabha') sabhas = locked.filter(s => s.id === state.reportSabhaId);
+      else if (state.reportFilterMode === 'month') sabhas = locked.filter(s => s.date.startsWith(state.reportMonth));
+      else if (state.reportFilterMode === 'year') sabhas = locked.filter(s => s.date.startsWith(state.reportYear));
+
+      const kids = state.reportFilterMode === 'child'
+        ? state.children.filter(c => c.balakId === state.reportChildId)
+        : state.children;
+
+      return { sabhas, kids };
+    }
+
+    function renderReportsModule(t) {
+      const { sabhas, kids } = getReportFilteredData();
+
+      return `
+        <div class="space-y-5">
+          <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h3 class="font-bold text-base">Generate Official Attendance Reports</h3>
+                <p class="text-xs text-slate-400">Filter by Sabha, Month, Year, Individual Child, or All Children</p>
+              </div>
+              <div class="flex flex-wrap gap-2.5">
+                <button onclick="downloadExcelReport()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-2 shadow-sm">
+                  <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> ${escapeHtml(t.exportExcel)}
+                </button>
+                <button onclick="downloadPdfReport()" class="px-4 py-2.5 rounded-xl bg-indigo-900 hover:bg-indigo-950 text-amber-300 text-xs font-bold flex items-center gap-2 shadow-sm">
+                  <i data-lucide="file-text" class="w-4 h-4"></i> ${escapeHtml(t.exportPdf)}
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs">
+              <select onchange="state.reportFilterMode=this.value; render();" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent font-semibold">
+                <option value="all" ${state.reportFilterMode==='all'?'selected':''}>All Children & All Sabhas</option>
+                <option value="sabha" ${state.reportFilterMode==='sabha'?'selected':''}>Sabha-wise Report</option>
+                <option value="month" ${state.reportFilterMode==='month'?'selected':''}>Month-wise Report</option>
+                <option value="year" ${state.reportFilterMode==='year'?'selected':''}>Year-wise Report</option>
+                <option value="child" ${state.reportFilterMode==='child'?'selected':''}>Selected Child-wise Report</option>
+              </select>
+
+              ${state.reportFilterMode === 'sabha' ? `
+                <select onchange="state.reportSabhaId=this.value; render();" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent">
+                  ${state.sabhas.map(s => `<option value="${s.id}" ${s.id===state.reportSabhaId?'selected':''}>${s.date} • ${escapeHtml(s.topic)}</option>`).join('')}
+                </select>
+              ` : ''}
+              ${state.reportFilterMode === 'month' ? `<input type="month" value="${state.reportMonth}" onchange="state.reportMonth=this.value; render();" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent" />` : ''}
+              ${state.reportFilterMode === 'year' ? `<input type="number" value="${state.reportYear}" onchange="state.reportYear=this.value; render();" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent w-28" />` : ''}
+              ${state.reportFilterMode === 'child' ? `
+                <select onchange="state.reportChildId=this.value; render();" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent">
+                  ${state.children.map(c => `<option value="${c.balakId}" ${c.balakId===state.reportChildId?'selected':''}>${c.balakId} • ${escapeHtml(c.name)}</option>`).join('')}
+                </select>
+              ` : ''}
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+            <div class="px-5 py-3 border-b border-slate-200 dark:border-slate-800 text-xs font-bold uppercase text-slate-400">
+              Report Matrix Preview (P = Present, A = Absent)
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 font-bold">
+                    <th class="py-3 px-4">Child Name</th>
+                    <th class="py-3 px-4">Balak ID</th>
+                    ${sabhas.map(s => `<th class="py-3 px-3 text-center whitespace-nowrap">${s.date}</th>`).join('')}
+                    <th class="py-3 px-4 text-right">Total Present</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                  ${kids.map(c => {
+                    let totP = 0;
+                    const tds = sabhas.map(s => {
+                      const isP = s.attendance?.[c.balakId] === true;
+                      if (isP) totP++;
+                      return `<td class="py-2.5 px-3 text-center font-bold"><span class="px-2 py-0.5 rounded ${isP ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}">${isP ? 'P' : 'A'}</span></td>`;
+                    }).join('');
+                    return `
+                      <tr>
+                        <td class="py-2.5 px-4 font-bold">${escapeHtml(c.name)}</td>
+                        <td class="py-2.5 px-4 font-mono text-slate-400">${escapeHtml(c.balakId)}</td>
+                        ${tds}
+                        <td class="py-2.5 px-4 text-right font-extrabold text-indigo-600 dark:text-amber-400">${totP} / ${sabhas.length}</td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- MODULE J: SETTINGS, FIREBASE & SECURITY RULES ---
+    function renderSettingsModule() {
+      const rules = `{
+  "rules": {
+    "bal_mandal_system_v1": {
+      ".read": true,
+      ".write": true
+    }
+  }
+}`;
+      return `
+        <div class="space-y-6">
+          <form onsubmit="saveMandalSettings(event)" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-3.5 text-sm">
+              <h3 class="font-bold text-base text-amber-600">Mandal Identity & Admin Credentials</h3>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Mandal Name</label>
+                <input id="set-mandal-name" type="text" value="${escapeHtml(state.settings.mandalName)}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Center Subtitle</label>
+                <input id="set-mandal-sub" type="text" value="${escapeHtml(state.settings.mandalSubtitle)}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Upload Custom Mandal Logo</label>
+                <input type="file" accept="image/*" onchange="handleLogoFile(event)" class="w-full text-xs" />
+              </div>
+              <div class="grid grid-cols-2 gap-3 pt-2">
+                <div>
+                  <label class="block text-xs font-semibold mb-1">Admin Username</label>
+                  <input id="set-admin-user" type="text" value="${escapeHtml(state.settings.adminUsername)}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold mb-1">New Admin Password</label>
+                  <input id="set-admin-pass" type="password" placeholder="Leave blank to keep" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent" />
+                </div>
+              </div>
+              <label class="flex items-center gap-2 text-xs pt-1">
+                <input id="set-qr-enabled" type="checkbox" ${state.settings.enableQrAttendance ? 'checked' : ''} />
+                Enable Optional QR Code Attendance Scanner
+              </label>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 text-white font-bold text-xs shadow-md">Save All Mandal Settings</button>
+            </div>
+
+            <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-4 text-sm">
+              <div>
+                <h3 class="font-bold text-base text-indigo-600 dark:text-amber-400 mb-2">Dynamic Child Profile Fields</h3>
+                <div class="space-y-1.5 mb-2.5">
+                  ${state.settings.customChildFields.map((cf, idx) => `
+                    <div class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs">
+                      <span><strong>${escapeHtml(cf.label)}</strong> (${cf.required ? 'Required' : 'Optional'})</span>
+                      <button type="button" onclick="removeCustomChildField(${idx})" class="text-red-500 font-bold">Remove</button>
+                    </div>
+                  `).join('')}
+                </div>
+                <div class="flex gap-2">
+                  <input id="new-cf-label" type="text" placeholder="New field label (e.g., Bus Route)" class="flex-1 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs" />
+                  <label class="flex items-center gap-1 text-xs"><input id="new-cf-req" type="checkbox" /> Req</label>
+                  <button type="button" onclick="addCustomChildField()" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Add</button>
+                </div>
+              </div>
+
+              <div class="pt-3 border-t border-slate-100 dark:border-slate-800">
+                <h4 class="font-bold text-xs uppercase text-slate-400 mb-2">Sabha Types</h4>
+                <div class="flex flex-wrap gap-1.5 mb-2">
+                  ${state.settings.sabhaTypes.map((st, idx) => `
+                    <span class="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950 text-amber-800 dark:text-amber-300 text-xs font-semibold flex items-center gap-1.5">
+                      ${escapeHtml(st)}
+                      ${state.settings.sabhaTypes.length > 1 ? `<button type="button" onclick="removeSabhaType(${idx})">×</button>` : ''}
+                    </span>
+                  `).join('')}
+                </div>
+                <div class="flex gap-2">
+                  <input id="new-sabha-type" type="text" placeholder="Add Sabha type..." class="flex-1 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs" />
+                  <button type="button" onclick="addSabhaType()" class="px-3 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-bold">Add</button>
+                </div>
+              </div>
+            </div>
+          </form>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-base">Firebase Realtime Database</h3>
+                <span class="text-xs text-slate-400">Synced: ${escapeHtml(state.lastSyncTime)}</span>
+              </div>
+              <p class="text-xs text-slate-400">Connected Firebase Realtime Database endpoint:</p>
+              <input id="firebase-rtdb-input" type="url" value="${escapeHtml(state.rtdbUrl)}" class="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent font-mono text-xs" />
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="updateRtdbEndpoint()" class="px-4 py-2 rounded-xl bg-indigo-900 text-amber-300 text-xs font-bold">Save & Sync Now</button>
+                <button type="button" onclick="resetToSampleData()" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold">Load Sample Data</button>
+                <button type="button" onclick="clearToProductionEmpty()" class="px-4 py-2 rounded-xl border border-red-300 text-red-600 text-xs font-semibold">Reset to Clean Production DB</button>
+              </div>
+            </div>
+
+            <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-3">
+              <h3 class="font-bold text-base">Database Rules & Audit Logs</h3>
+              <pre class="p-3 rounded-xl bg-slate-950 text-emerald-400 font-mono text-[11px] overflow-x-auto">${escapeHtml(rules)}</pre>
+              <div class="max-h-36 overflow-y-auto space-y-1.5 pt-2">
+                <div class="text-xs font-bold text-slate-400 uppercase">Recent Security Audit Trail</div>
+                ${state.auditLogs.map(l => `
+                  <div class="text-[11px] p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60">
+                    <span class="font-bold text-indigo-600 dark:text-amber-400">[${escapeHtml(l.timestamp)}]</span> <strong>${escapeHtml(l.action)}:</strong> ${escapeHtml(l.details)}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- MODULE K: BALAK (STUDENT) ISOLATED PORTAL ---
+    function renderBalakPortal() {
+      const me = state.children.find(c => c.balakId === state.currentUser.balakId);
+      if (!me) return `<div class="p-8 text-center text-slate-400">Balak profile not found.</div>`;
+
+      if (state.activeTab === 'calendar') return renderCalendarModule(false);
+      if (state.activeTab === 'sabhaGallery') return renderGalleryModule(false);
+
+      if (state.activeTab === 'myMessages') {
+        const myMsgs = state.messages.filter(m => m.targetType === 'all' || m.targetBalakIds?.includes(me.balakId));
+        return `
+          <div class="space-y-4">
+            <h2 class="text-lg font-bold">News & Personal Messages for ${escapeHtml(me.name)}</h2>
+            ${myMsgs.length === 0 ? `<div class="p-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-center text-slate-400 text-sm">No messages yet.</div>` : myMsgs.map(m => `
+              <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${m.targetType==='all' ? 'bg-indigo-100 text-indigo-800' : 'bg-amber-100 text-amber-800'}">${escapeHtml(m.category)}</span>
+                  <span class="text-xs text-slate-400">${escapeHtml(m.createdAt)}</span>
+                </div>
+                <h3 class="font-bold text-base">${escapeHtml(m.title)}</h3>
+                <p class="text-sm text-slate-500 mt-1">${escapeHtml(m.body)}</p>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      if (state.activeTab === 'myProfile') {
+        setTimeout(() => {
+          const qrBox = document.getElementById('balak-self-qr');
+          if (qrBox && window.QRCode) {
+            qrBox.innerHTML = '';
+            new QRCode(qrBox, { text: me.balakId, width: 96, height: 96 });
+          }
+        }, 10);
+
+        return `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="font-mono text-xs font-bold text-amber-600">${escapeHtml(me.balakId)}</span>
+                  <h3 class="text-xl font-bold">${escapeHtml(me.name)}</h3>
+                  <p class="text-xs text-slate-400">Standard ${me.standard}</p>
+                </div>
+                <div id="balak-self-qr" class="p-2 bg-white rounded-xl border border-amber-200"></div>
+              </div>
+              <div class="space-y-2 text-sm pt-3 border-t border-slate-100 dark:border-slate-800">
+                <div>Mobile: <strong>${escapeHtml(me.mobile)}</strong></div>
+                <div>Address: <strong>${escapeHtml(me.address)}</strong></div>
+                ${state.settings.customChildFields.map(cf => `<div>${escapeHtml(cf.label)}: <strong>${escapeHtml(me.customFields?.[cf.id] || '—')}</strong></div>`).join('')}
+              </div>
+            </div>
+
+            <div class="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+              <h3 class="font-bold text-base mb-1">Request Profile Update</h3>
+              <p class="text-xs text-slate-400 mb-4">Changes require Sanchalak Admin approval before updating master records.</p>
+              <form onsubmit="submitBalakEditRequest(event)" class="space-y-3 text-sm">
+                <div>
+                  <label class="block text-xs font-semibold mb-1">New Mobile Number</label>
+                  <input id="req-mobile" type="tel" maxlength="10" value="${escapeHtml(me.mobile)}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold mb-1">Standard (1–8)</label>
+                  <select id="req-std" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent">
+                    ${[1,2,3,4,5,6,7,8].map(s => `<option value="${s}" ${Number(me.standard)===s?'selected':''}>Standard ${s}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold mb-1">New Residential Address</label>
+                  <input id="req-address" type="text" value="${escapeHtml(me.address)}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold mb-1">Reason for Change *</label>
+                  <input id="req-reason" type="text" required placeholder="e.g., Updated mobile number" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent" />
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-600 text-white font-bold text-xs">Submit Edit Request for Approval</button>
+              </form>
+            </div>
+          </div>
+        `;
+      }
+
+      // Default: My Attendance & Progress Chart
+      const locked = [...state.sabhas].filter(s => s.status === 'locked').sort((a, b) => a.date.localeCompare(b.date));
+      const presentCount = locked.filter(s => s.attendance?.[me.balakId] === true).length;
+      const pct = locked.length > 0 ? Math.round((presentCount / locked.length) * 100) : 0;
+
+      return `
+        <div class="space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+              <div class="text-xs font-bold uppercase text-slate-400">My Attendance Rate</div>
+              <div class="text-3xl font-extrabold text-emerald-500 mt-1">${pct}%</div>
+            </div>
+            <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+              <div class="text-xs font-bold uppercase text-slate-400">Sabhas Attended</div>
+              <div class="text-3xl font-extrabold mt-1">${presentCount} / ${locked.length}</div>
+            </div>
+            <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+              <div class="text-xs font-bold uppercase text-slate-400">My Digital Sabha ID</div>
+              <div class="text-2xl font-mono font-extrabold text-amber-600 mt-1">${escapeHtml(me.balakId)}</div>
+            </div>
+          </div>
+
+          <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+            <h3 class="font-bold text-sm mb-4">My Sabha Attendance Progress Chart</h3>
+            <div class="h-64"><canvas id="chart-balak-progress"></canvas></div>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+            <div class="px-5 py-3 border-b border-slate-200 dark:border-slate-800 font-bold text-sm">My Sabha Attendance Log</div>
+            <div class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+              ${locked.map(s => {
+                const isP = s.attendance?.[me.balakId] === true;
+                return `
+                  <div class="px-5 py-3 flex items-center justify-between">
+                    <div>
+                      <div class="font-bold">${escapeHtml(s.topic)}</div>
+                      <div class="text-xs text-slate-400">${s.date} • ${escapeHtml(s.type)}</div>
+                    </div>
+                    <span class="px-3 py-1 rounded-full text-xs font-bold ${isP ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}">${isP ? 'Present' : 'Absent'}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. INTERACTIVE ACTIONS & UNIFIED AUTOMATIC ROLE LOGIN
+    // =========================================================================
+    window.toggleDarkMode = () => {
+      state.darkMode = !state.darkMode;
+      localStorage.setItem('bm_dark', state.darkMode);
+      render();
+    };
+
+    window.toggleLanguage = () => {
+      state.lang = state.lang === 'en' ? 'gu' : 'en';
+      localStorage.setItem('bm_lang', state.lang);
+      render();
+    };
+
+    window.toggleMoreSheet = (val) => {
+      state.moreSheetOpen = typeof val === 'boolean' ? val : !state.moreSheetOpen;
+      render();
+    };
+
+    window.navigateTab = (tabId) => {
+      state.activeTab = tabId;
+      state.moreSheetOpen = false;
+      render();
+    };
+
+    window.toggleLoginPasswordVisibility = () => {
+      const uVal = document.getElementById('login-username')?.value || '';
+      const pVal = document.getElementById('login-password')?.value || '';
+      state.showLoginPass = !state.showLoginPass;
+      render();
+      const uInp = document.getElementById('login-username');
+      const pInp = document.getElementById('login-password');
+      if (uInp) uInp.value = uVal;
+      if (pInp) pInp.value = pVal;
+    };
+
+    window.submitLogin = async (e) => {
+      e.preventDefault();
+      const uname = document.getElementById('login-username').value.trim();
+      const pwd = document.getElementById('login-password').value.trim();
+      const errBox = document.getElementById('login-error-box');
+      const errText = document.getElementById('login-error-text');
+
+      const showLoginErr = (msg) => {
+        if (errBox && errText) {
+          errText.textContent = msg;
+          errBox.classList.remove('hidden');
+        }
+        showToast(msg, 'error');
+      };
+
+      if (!uname || !pwd) {
+        return showLoginErr('Please enter your Username / User ID and Password.');
+      }
+
+      // Fetch latest Firebase RTDB records silently before authenticating
+      try {
+        const baseUrl = state.rtdbUrl.replace(/\/$/, '');
+        const res = await fetch(`${baseUrl}/master.json`);
+        if (res.ok) {
+          const remoteData = await res.json();
+          if (remoteData && remoteData.settings) {
+            applyPayloadToState(remoteData);
+          }
+        }
+      } catch (err) {
+        // Offline cache fallback
+      }
+
+      const hashedInput = await sha256(pwd);
+
+      // 1. Check Sanchalak (Admin) Credentials Automatically
+      const isAdminUserMatch = uname.toLowerCase() === state.settings.adminUsername.toLowerCase();
+      const isAdminPassMatch = hashedInput === state.settings.adminPasswordHash;
+
+      if (isAdminUserMatch && isAdminPassMatch) {
+        state.currentUser = { role: 'admin', name: state.settings.adminUsername, id: 'ADMIN-01' };
+        state.activeTab = 'dashboard';
+        showToast(`Jay Swaminarayan, ${state.settings.adminUsername}!`);
+        render();
+        return;
+      }
+
+      // 2. Check Registered Balak (Student) Credentials Automatically
+      const matchedBalak = state.children.find((c) => {
+        const idOrUserMatch =
+          c.balakId.toLowerCase() === uname.toLowerCase() ||
+          c.username.toLowerCase() === uname.toLowerCase();
+        const passMatch =
+          c.password === pwd ||
+          (c.passwordHash && c.passwordHash === hashedInput) ||
+          c.password === hashedInput;
+        return idOrUserMatch && passMatch;
+      });
+
+      if (matchedBalak) {
+        state.currentUser = {
+          role: 'balak',
+          name: matchedBalak.name,
+          balakId: matchedBalak.balakId,
+          id: matchedBalak.id
+        };
+        state.activeTab = 'myAttendance';
+        showToast(`Jay Swaminarayan, ${matchedBalak.name}!`);
+        render();
+        return;
+      }
+
+      showLoginErr('Invalid Username / User ID or Password. Please try again.');
+    };
+
+    window.logoutUser = () => {
+      state.currentUser = null;
+      state.moreSheetOpen = false;
+      state.showLoginPass = false;
+      showToast('Logged out.');
+      render();
+    };
+
+    // Child CRUD Modals
+    window.openChildFormModal = (editId = null) => {
+      const child = editId ? state.children.find(c => c.id === editId) : null;
+      const nextNum = 101 + state.children.length;
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-bold">${child ? 'Edit Balak Profile' : 'Register New Balak'}</h3>
+          <button onclick="closeModal()"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <form onsubmit="saveChildForm(event, '${editId || ''}')" class="space-y-3 text-sm">
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-xs font-semibold mb-1">Balak ID *</label><input id="cf-balakId" type="text" required value="${escapeHtml(child ? child.balakId : 'BM-' + nextNum)}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent font-mono" /></div>
+            <div><label class="block text-xs font-semibold mb-1">Standard (1–8) *</label>
+              <select id="cf-std" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent">
+                ${[1,2,3,4,5,6,7,8].map(s => `<option value="${s}" ${(child ? Number(child.standard) : 5)===s?'selected':''}>Standard ${s}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div><label class="block text-xs font-semibold mb-1">Full Child Name *</label><input id="cf-name" type="text" required value="${escapeHtml(child?.name || '')}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent" /></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-xs font-semibold mb-1">Mobile (10 digits) *</label><input id="cf-mobile" type="tel" required maxlength="10" value="${escapeHtml(child?.mobile || '')}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent" /></div>
+            <div><label class="block text-xs font-semibold mb-1">Username *</label><input id="cf-user" type="text" required value="${escapeHtml(child ? child.username : 'balak' + nextNum)}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent" /></div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-xs font-semibold mb-1">Password *</label><input id="cf-pass" type="text" required value="${escapeHtml(child ? child.password : 'pass' + nextNum)}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent" /></div>
+            <div><label class="block text-xs font-semibold mb-1">Address *</label><input id="cf-address" type="text" required value="${escapeHtml(child?.address || '')}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent" /></div>
+          </div>
+          ${state.settings.customChildFields.map(cf => `
+            <div>
+              <label class="block text-xs font-semibold mb-1">${escapeHtml(cf.label)} ${cf.required ? '*' : ''}</label>
+              <input data-custom-cf="${cf.id}" type="text" ${cf.required ? 'required' : ''} value="${escapeHtml(child?.customFields?.[cf.id] || '')}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent" />
+            </div>
+          `).join('')}
+          <div class="flex justify-end gap-2 pt-3">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border text-xs">Cancel</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold">Save Balak</button>
+          </div>
+        </form>
+      `);
+    };
+
+    window.saveChildForm = async (e, editId) => {
+      e.preventDefault();
+      const balakId = document.getElementById('cf-balakId').value.trim();
+      const standard = Number(document.getElementById('cf-std').value);
+      const name = document.getElementById('cf-name').value.trim();
+      const mobile = document.getElementById('cf-mobile').value.trim();
+      const username = document.getElementById('cf-user').value.trim();
+      const password = document.getElementById('cf-pass').value.trim();
+      const address = document.getElementById('cf-address').value.trim();
+
+      if (!/^\d{10}$/.test(mobile)) return showToast('Enter a valid 10-digit Mobile Number.', 'error');
+      const dup = state.children.find(c => c.balakId.toLowerCase() === balakId.toLowerCase() && c.id !== editId);
+      if (dup) return showToast(`Balak ID ${balakId} already exists!`, 'error');
+
+      const customFields = {};
+      document.querySelectorAll('[data-custom-cf]').forEach(inp => {
+        customFields[inp.getAttribute('data-custom-cf')] = inp.value.trim();
+      });
+
+      if (editId) {
+        state.children = state.children.map(c => c.id === editId ? { ...c, balakId, standard, name, mobile, username, password, address, customFields } : c);
+        logAudit('Child Updated', `Updated ${name} (${balakId})`);
+        showToast('Balak profile updated!');
+      } else {
+        state.children.push({ id: 'c_' + Date.now(), balakId, standard, name, mobile, username, password, address, customFields });
+        logAudit('Child Added', `Added ${name} (${balakId})`);
+        showToast('New Balak added & saved to Firebase!');
+      }
+      await persistMasterData();
+      closeModal();
+      render();
+    };
+
+    window.confirmDeleteChildModal = (id) => {
+      const c = state.children.find(x => x.id === id);
+      if (!c) return;
+      openModal(`
+        <h4 class="text-base font-bold text-red-600 mb-2">Confirm Permanent Deletion</h4>
+        <p class="text-xs text-slate-500">Remove <strong>${escapeHtml(c.name)}</strong> (${escapeHtml(c.balakId)}) from Master Data?</p>
+        <div class="flex justify-end gap-2 mt-5">
+          <button onclick="closeModal()" class="px-4 py-2 rounded-xl border text-xs">Cancel</button>
+          <button onclick="executeDeleteChild('${id}')" class="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-bold">Delete Child</button>
+        </div>
+      `, 'max-w-sm');
+    };
+
+    window.executeDeleteChild = async (id) => {
+      const c = state.children.find(x => x.id === id);
+      state.children = state.children.filter(x => x.id !== id);
+      if (c) logAudit('Child Deleted', `Deleted ${c.name} (${c.balakId})`);
+      await persistMasterData();
+      closeModal();
+      showToast('Balak deleted.');
+      render();
+    };
+
+    window.openQrPassModal = (id) => {
+      const c = state.children.find(x => x.id === id);
+      if (!c) return;
+      openModal(`
+        <div class="text-center space-y-3">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-bold uppercase text-amber-600">Digital Balak Sabha Pass</span>
+            <button onclick="closeModal()"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <div class="p-5 rounded-2xl bg-gradient-to-br from-indigo-950 via-indigo-900 to-amber-800 text-white space-y-3">
+            <div class="text-xs font-semibold text-amber-300">${escapeHtml(state.settings.mandalName)}</div>
+            <div class="flex justify-center"><div id="modal-qr-target" class="p-3 bg-white rounded-xl"></div></div>
+            <div>
+              <h4 class="text-lg font-bold">${escapeHtml(c.name)}</h4>
+              <p class="text-xs text-indigo-200">${escapeHtml(c.balakId)} • Standard ${c.standard}</p>
+            </div>
+          </div>
+        </div>
+      `, 'max-w-sm');
+      const box = document.getElementById('modal-qr-target');
+      if (box && window.QRCode) new QRCode(box, { text: c.balakId, width: 136, height: 136 });
+    };
+
+    // Sabha & Attendance Actions
+    window.openCreateSabhaModal = () => {
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-bold">Schedule / Start New Sabha</h3>
+          <button onclick="closeModal()"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <form onsubmit="createNewSabha(event)" class="space-y-3 text-sm">
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-xs font-semibold mb-1">Sabha Date *</label><input id="ns-date" type="date" required value="${new Date().toISOString().slice(0,10)}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent" /></div>
+            <div><label class="block text-xs font-semibold mb-1">Time *</label><input id="ns-time" type="time" required value="17:00" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent" /></div>
+          </div>
+          <div><label class="block text-xs font-semibold mb-1">Sabha Type *</label>
+            <select id="ns-type" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent">
+              ${state.settings.sabhaTypes.map(st => `<option value="${escapeHtml(st)}">${escapeHtml(st)}</option>`).join('')}
+            </select>
+          </div>
+          <div><label class="block text-xs font-semibold mb-1">Sabha Topic *</label><input id="ns-topic" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent" /></div>
+          <div><label class="block text-xs font-semibold mb-1">Notes</label><textarea id="ns-notes" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent"></textarea></div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border text-xs">Cancel</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold">Create Sabha</button>
+          </div>
+        </form>
+      `, 'max-w-md');
+    };
+
+    window.createNewSabha = async (e) => {
+      e.preventDefault();
+      const att = {};
+      state.children.forEach(c => { att[c.balakId] = false; });
+      const created = {
+        id: 's_' + Date.now(),
+        date: document.getElementById('ns-date').value,
+        scheduledTime: document.getElementById('ns-time').value,
+        type: document.getElementById('ns-type').value,
+        topic: document.getElementById('ns-topic').value.trim(),
+        notes: document.getElementById('ns-notes').value.trim(),
+        startTime: '',
+        endTime: '',
+        status: 'active',
+        attendance: att
+      };
+      state.sabhas.unshift(created);
+      state.selectedSabhaId = created.id;
+      logAudit('Sabha Created', `Created ${created.type} on ${created.date}`);
+      await persistMasterData();
+      closeModal();
+      showToast('Sabha created! Click "Start Sabha" when ready.');
+      render();
+    };
+
+    window.startSabhaSession = async (id) => {
+      const now = new Date().toISOString();
+      state.sabhas = state.sabhas.map(s => s.id === id ? { ...s, startTime: now, status: 'active' } : s);
+      logAudit('Sabha Started', `Started Sabha ID ${id}`);
+      await persistMasterData();
+      showToast('Sabha started & start timestamp recorded.');
+      render();
+    };
+
+    window.endAndLockSabha = async (id) => {
+      const s = state.sabhas.find(x => x.id === id);
+      if (!s) return;
+      const now = new Date().toISOString();
+      if (s.startTime && new Date(now) < new Date(s.startTime)) {
+        return showToast('End time cannot be earlier than Start time!', 'error');
+      }
+      const finalized = { ...(s.attendance || {}) };
+      state.children.forEach(c => { if (finalized[c.balakId] === undefined) finalized[c.balakId] = false; });
+      state.sabhas = state.sabhas.map(x => x.id === id ? { ...x, startTime: x.startTime || now, endTime: now, status: 'locked', attendance: finalized } : x);
+      logAudit('Sabha Ended & Locked', `Locked attendance for ${s.date} (${s.topic})`);
+      await persistMasterData();
+      showToast('Sabha ended! Attendance saved and locked.');
+      render();
+    };
+
+    window.toggleChildAttendance = async (sabhaId, balakId) => {
+      const s = state.sabhas.find(x => x.id === sabhaId);
+      if (!s) return;
+      if (s.status === 'locked') return showToast('Sabha is locked. Unlock with audit reason to edit.', 'error');
+      s.attendance = s.attendance || {};
+      s.attendance[balakId] = !Boolean(s.attendance[balakId]);
+      await persistMasterData();
+      render();
+    };
+
+    window.openQrCheckInModal = () => {
+      openModal(`
+        <div class="flex items-center justify-between mb-3">
+          <h4 class="font-bold text-base">Rapid QR / Balak ID Check-In</h4>
+          <button onclick="closeModal()"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <p class="text-xs text-slate-400 mb-3">Scan Balak QR pass or enter Balak ID:</p>
+        <form onsubmit="processQrCheckIn(event)" class="space-y-3">
+          <input id="qr-scan-input" type="text" autofocus required placeholder="BM-101" class="w-full px-4 py-3 rounded-xl border-2 border-amber-500 bg-transparent font-mono text-center text-lg font-bold uppercase" />
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm">Mark Present</button>
+        </form>
+      `, 'max-w-sm');
+    };
+
+    window.processQrCheckIn = async (e) => {
+      e.preventDefault();
+      const code = document.getElementById('qr-scan-input').value.trim().toUpperCase();
+      const child = state.children.find(c => c.balakId.toUpperCase() === code || c.username.toUpperCase() === code);
+      if (!child) return showToast(`No Balak found matching "${code}"`, 'error');
+      const s = state.sabhas.find(x => x.id === state.selectedSabhaId);
+      if (s && s.status !== 'locked') {
+        s.attendance = s.attendance || {};
+        s.attendance[child.balakId] = true;
+        await persistMasterData();
+        document.getElementById('qr-scan-input').value = '';
+        showToast(`Marked PRESENT: ${child.name} (${child.balakId})`);
+        render();
+      }
+    };
+
+    window.openUnlockAuditModal = (id) => {
+      openModal(`
+        <h4 class="font-bold text-base text-amber-600 mb-2">Authorized Audit Unlock</h4>
+        <p class="text-xs text-slate-500 mb-3">Enter reason for unlocking saved attendance:</p>
+        <input id="unlock-reason-input" type="text" placeholder="e.g., Late arrival correction" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm mb-4" />
+        <div class="flex justify-end gap-2">
+          <button onclick="closeModal()" class="px-4 py-2 rounded-xl border text-xs">Cancel</button>
+          <button onclick="executeUnlockSabha('${id}')" class="px-4 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold">Unlock & Log</button>
+        </div>
+      `, 'max-w-md');
+    };
+
+    window.executeUnlockSabha = async (id) => {
+      const reason = document.getElementById('unlock-reason-input').value.trim();
+      if (!reason) return showToast('Audit reason is required.', 'error');
+      state.sabhas = state.sabhas.map(s => s.id === id ? { ...s, status: 'active' } : s);
+      logAudit('Attendance Unlocked', `Unlocked Sabha ${id}. Reason: ${reason}`);
+      await persistMasterData();
+      closeModal();
+      showToast('Sabha unlocked for editing.');
+      render();
+    };
+
+    // Calendar Actions
+    window.shiftCalendarMonth = (delta) => {
+      state.calendarMonth = new Date(state.calendarMonth.getFullYear(), state.calendarMonth.getMonth() + delta, 1);
+      render();
+    };
+
+    window.openCalendarDateModal = (dateStr, isAdmin) => {
+      const sabha = state.sabhas.find(s => s.date === dateStr);
+      if (!isAdmin) {
+        openModal(`
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="font-bold text-base">Sabha Info • ${dateStr}</h4>
+            <button onclick="closeModal()"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          ${sabha ? `
+            <div class="space-y-2 text-sm">
+              <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">${escapeHtml(sabha.type)}</span>
+              <p class="font-bold text-base">${escapeHtml(sabha.topic)}</p>
+              <p class="text-xs text-slate-500">Time: ${sabha.scheduledTime}</p>
+            </div>
+          ` : `<p class="text-xs text-slate-400">No Sabha scheduled on this date.</p>`}
+        `, 'max-w-sm');
+        return;
+      }
+
+      openModal(`
+        <div class="flex items-center justify-between mb-3">
+          <h4 class="font-bold text-base">Manage Sabha • ${dateStr}</h4>
+          <button onclick="closeModal()"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <form onsubmit="saveCalendarDateSabha(event, '${dateStr}', '${sabha?.id || ''}')" class="space-y-3 text-sm">
+          <div><label class="block text-xs font-semibold mb-1">Sabha Type</label>
+            <select id="cal-type" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent">
+              ${state.settings.sabhaTypes.map(st => `<option value="${escapeHtml(st)}" ${sabha?.type===st?'selected':''}>${escapeHtml(st)}</option>`).join('')}
+            </select>
+          </div>
+          <div><label class="block text-xs font-semibold mb-1">Topic *</label><input id="cal-topic" type="text" required value="${escapeHtml(sabha?.topic || '')}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent" /></div>
+          <div><label class="block text-xs font-semibold mb-1">Time</label><input id="cal-time" type="time" value="${sabha?.scheduledTime || '17:00'}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent" /></div>
+          <div class="flex justify-between gap-2 pt-3">
+            ${sabha ? `<button type="button" onclick="closeModal(); state.selectedSabhaId='${sabha.id}'; navigateTab('attendance');" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Mark Attendance →</button>` : '<span></span>'}
+            <button type="submit" class="px-5 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold">${sabha ? 'Update Sabha' : 'Schedule Sabha'}</button>
+          </div>
+        </form>
+      `, 'max-w-md');
+    };
+
+    window.saveCalendarDateSabha = async (e, dateStr, existingId) => {
+      e.preventDefault();
+      const type = document.getElementById('cal-type').value;
+      const topic = document.getElementById('cal-topic').value.trim();
+      const scheduledTime = document.getElementById('cal-time').value;
+      if (existingId) {
+        state.sabhas = state.sabhas.map(s => s.id === existingId ? { ...s, type, topic, scheduledTime } : s);
+        showToast('Sabha updated!');
+      } else {
+        state.sabhas.unshift({ id: 's_' + Date.now(), date: dateStr, type, topic, scheduledTime, startTime: '', endTime: '', status: 'upcoming', notes: '', attendance: {} });
+        showToast('Sabha scheduled on Calendar!');
+      }
+      await persistMasterData();
+      closeModal();
+      render();
+    };
+
+    // Karyakar Actions
+    let tempKaryakarPhoto = '';
+    window.handleKaryakarPhoto = (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { tempKaryakarPhoto = r.result; };
+      r.readAsDataURL(f);
+    };
+
+    window.openKaryakarFormModal = (editId = null) => {
+      const k = editId ? state.karyakars.find(x => x.id === editId) : null;
+      tempKaryakarPhoto = k?.photo || '';
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-bold">${k ? 'Edit Karyakar' : 'Add New Karyakar'}</h3>
+          <button onclick="closeModal()"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <form onsubmit="saveKaryakarForm(event, '${editId || ''}')" class="space-y-3 text-sm">
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-xs font-semibold mb-1">Full Name *</label><input id="kf-name" type="text" required value="${escapeHtml(k?.name || '')}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent" /></div>
+            <div><label class="block text-xs font-semibold mb-1">Post / Role *</label>
+              <select id="kf-role" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent">
+                <option value="Sanchalak" ${k?.role==='Sanchalak'?'selected':''}>Sanchalak</option>
+                <option value="Sah-Sanchalak" ${k?.role==='Sah-Sanchalak'?'selected':''}>Sah-Sanchalak</option>
+                <option value="Other" ${k?.role==='Other'?'selected':''}>Other</option>
+              </select>
+            </div>
+            <div><label class="block text-xs font-semibold mb-1">Standard / Education *</label><input id="kf-std" type="text" required value="${escapeHtml(k?.standard || '')}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent" /></div>
+            <div><label class="block text-xs font-semibold mb-1">Mobile *</label><input id="kf-mobile" type="tel" required maxlength="10" value="${escapeHtml(k?.mobile || '')}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent" /></div>
+            <div><label class="block text-xs font-semibold mb-1">Email</label><input id="kf-email" type="email" value="${escapeHtml(k?.email || '')}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent" /></div>
+            <div><label class="block text-xs font-semibold mb-1">Photo</label><input type="file" accept="image/*" onchange="handleKaryakarPhoto(event)" class="w-full text-xs" /></div>
+          </div>
+          <div><label class="block text-xs font-semibold mb-1">Address *</label><input id="kf-address" type="text" required value="${escapeHtml(k?.address || '')}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent" /></div>
+          <div class="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
+            <h4 class="text-xs font-bold uppercase text-amber-600">Karyakar Questionnaire (${state.settings.karyakarQuestions.length} Questions)</h4>
+            ${state.settings.karyakarQuestions.map((q, i) => `
+              <div>
+                <label class="block text-xs font-medium mb-1">${escapeHtml(q)}</label>
+                <input data-kq="${i}" type="text" value="${escapeHtml(k?.answers?.[i] || '')}" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs" />
+              </div>
+            `).join('')}
+          </div>
+          <div class="flex justify-end gap-2 pt-3">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border text-xs">Cancel</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold">Save Karyakar</button>
+          </div>
+        </form>
+      `, 'max-w-2xl');
+    };
+
+    window.saveKaryakarForm = async (e, editId) => {
+      e.preventDefault();
+      const mobile = document.getElementById('kf-mobile').value.trim();
+      if (!/^\d{10}$/.test(mobile)) return showToast('Enter valid 10-digit mobile number.', 'error');
+      const answers = {};
+      document.querySelectorAll('[data-kq]').forEach(inp => { answers[inp.getAttribute('data-kq')] = inp.value.trim(); });
+      const data = {
+        name: document.getElementById('kf-name').value.trim(),
+        role: document.getElementById('kf-role').value,
+        standard: document.getElementById('kf-std').value.trim(),
+        mobile,
+        email: document.getElementById('kf-email').value.trim(),
+        address: document.getElementById('kf-address').value.trim(),
+        photo: tempKaryakarPhoto,
+        answers
+      };
+      if (editId) {
+        state.karyakars = state.karyakars.map(k => k.id === editId ? { ...k, ...data } : k);
+        showToast('Karyakar updated!');
+      } else {
+        state.karyakars.push({ id: 'k_' + Date.now(), ...data });
+        showToast('Karyakar added!');
+      }
+      await persistMasterData();
+      closeModal();
+      render();
+    };
+
+    window.viewKaryakarProfile = (id) => {
+      const k = state.karyakars.find(x => x.id === id);
+      if (!k) return;
+      openModal(`
+        <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+          <div><h3 class="text-lg font-bold">${escapeHtml(k.name)}</h3><p class="text-xs text-amber-600 font-semibold">${escapeHtml(k.role)} • ${escapeHtml(k.standard)}</p></div>
+          <button onclick="closeModal()"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <div class="mt-4 space-y-2.5">
+          ${state.settings.karyakarQuestions.map((q, i) => `
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-xs">
+              <div class="font-bold text-indigo-950 dark:text-amber-300">${escapeHtml(q)}</div>
+              <div class="mt-1 text-slate-600 dark:text-slate-300">${escapeHtml(k.answers?.[i] || 'Not answered')}</div>
+            </div>
+          `).join('')}
+        </div>
+      `, 'max-w-2xl');
+    };
+
+    // Gallery & Utsav Actions
+    let tempUtsavMedia = [];
+    window.handleUtsavFiles = (e) => {
+      Array.from(e.target.files || []).forEach(file => {
+        const r = new FileReader();
+        r.onload = () => {
+          tempUtsavMedia.push({ type: file.type.startsWith('video/') ? 'video' : 'image', url: r.result, caption: file.name });
+          const badge = document.getElementById('utsav-media-count');
+          if (badge) badge.textContent = `${tempUtsavMedia.length} media files ready`;
+        };
+        r.readAsDataURL(file);
+      });
+    };
+
+    window.openAddUtsavModal = () => {
+      tempUtsavMedia = [];
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-bold">Add New Utsav & Cloud Media</h3>
+          <button onclick="closeModal()"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <form onsubmit="saveNewUtsav(event)" class="space-y-3 text-sm">
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-xs font-semibold mb-1">Event Date *</label><input id="ut-date" type="date" required value="${new Date().toISOString().slice(0,10)}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent" /></div>
+            <div><label class="block text-xs font-semibold mb-1">Event Title *</label><input id="ut-title" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent" /></div>
+          </div>
+          <div><label class="block text-xs font-semibold mb-1">Description</label><textarea id="ut-desc" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent"></textarea></div>
+          <div><label class="block text-xs font-semibold mb-1">Upload Photos / Videos</label><input type="file" multiple accept="image/*,video/*" onchange="handleUtsavFiles(event)" class="w-full text-xs" /></div>
+          <div class="flex gap-2">
+            <select id="ut-url-type" class="px-2 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs"><option value="image">Image URL</option><option value="video">Video URL</option></select>
+            <input id="ut-url-val" type="url" placeholder="https://..." class="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs" />
+            <button type="button" onclick="const u=document.getElementById('ut-url-val').value; if(u){tempUtsavMedia.push({type:document.getElementById('ut-url-type').value,url:u,caption:'Utsav Media'}); document.getElementById('ut-url-val').value=''; document.getElementById('utsav-media-count').textContent=tempUtsavMedia.length+' media files ready';}" class="px-3 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Add</button>
+          </div>
+          <div id="utsav-media-count" class="text-xs text-slate-400">0 media files ready</div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border text-xs">Cancel</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold">Publish Utsav</button>
+          </div>
+        </form>
+      `);
+    };
+
+    window.saveNewUtsav = async (e) => {
+      e.preventDefault();
+      state.utsavs.unshift({
+        id: 'u_' + Date.now(),
+        date: document.getElementById('ut-date').value,
+        title: document.getElementById('ut-title').value.trim(),
+        description: document.getElementById('ut-desc').value.trim(),
+        media: tempUtsavMedia
+      });
+      await persistMasterData();
+      closeModal();
+      showToast('Utsav published to Cloud Gallery!');
+      render();
+    };
+
+    window.deleteUtsav = async (id) => {
+      state.utsavs = state.utsavs.filter(u => u.id !== id);
+      await persistMasterData();
+      showToast('Utsav removed.');
+      render();
+    };
+
+    window.openMediaLightbox = (url, type, caption) => {
+      openModal(`
+        <div class="space-y-3">
+          ${type === 'video' ? `<video src="${url}" controls autoplay class="w-full max-h-[70vh] rounded-xl"></video>` : `<img src="${url}" class="w-full max-h-[70vh] object-contain rounded-xl" />`}
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold">${escapeHtml(caption)}</span>
+            <button onclick="closeModal()" class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 font-bold">Close</button>
+          </div>
+        </div>
+      `, 'max-w-3xl');
+    };
+
+    // Messaging & Edit Requests Actions
+    window.submitBroadcastMessage = async (e) => {
+      e.preventDefault();
+      const targetType = document.getElementById('msg-target-type').value;
+      const selected = Array.from(document.querySelectorAll('input[name="msg-balak-ids"]:checked')).map(el => el.value);
+      if (targetType !== 'all' && selected.length === 0) return showToast('Select at least one recipient Balak.', 'error');
+      state.messages.unshift({
+        id: 'm_' + Date.now(),
+        category: document.getElementById('msg-category').value,
+        title: document.getElementById('msg-title').value.trim(),
+        body: document.getElementById('msg-body').value.trim(),
+        targetType,
+        targetBalakIds: targetType === 'all' ? [] : selected,
+        createdAt: new Date().toLocaleString()
+      });
+      await persistMasterData();
+      showToast('Message delivered to intended Balak portals!');
+      render();
+    };
+
+    window.submitBalakEditRequest = async (e) => {
+      e.preventDefault();
+      const me = state.children.find(c => c.balakId === state.currentUser.balakId);
+      const mobile = document.getElementById('req-mobile').value.trim();
+      if (!/^\d{10}$/.test(mobile)) return showToast('Enter valid 10-digit mobile number.', 'error');
+      state.editRequests.unshift({
+        id: 'er_' + Date.now(),
+        balakId: me.balakId,
+        balakName: me.name,
+        status: 'pending',
+        submittedAt: new Date().toLocaleString(),
+        oldData: { mobile: me.mobile, address: me.address, standard: me.standard },
+        newData: { mobile, address: document.getElementById('req-address').value.trim(), standard: Number(document.getElementById('req-std').value) },
+        reason: document.getElementById('req-reason').value.trim()
+      });
+      await persistMasterData();
+      showToast('Edit Request sent to Sanchalak Admin for approval!');
+      render();
+    };
+
+    window.decideEditRequest = async (reqId, decision) => {
+      const req = state.editRequests.find(r => r.id === reqId);
+      if (!req) return;
+      req.status = decision;
+      if (decision === 'approved') {
+        state.children = state.children.map(c => c.balakId === req.balakId ? { ...c, ...req.newData } : c);
+        logAudit('Profile Edit Approved', `Approved profile update for ${req.balakName} (${req.balakId})`);
+        showToast(`Approved & updated ${req.balakName}'s master profile!`);
+      } else {
+        logAudit('Profile Edit Rejected', `Rejected profile edit for ${req.balakName}`);
+        showToast('Edit request rejected.');
+      }
+      await persistMasterData();
+      render();
+    };
+
+    // Excel & PDF Report Actions
+    window.downloadExcelReport = () => {
+      const { sabhas, kids } = getReportFilteredData();
+      const rows = kids.map(c => {
+        let totP = 0;
+        const row = { 'Child Name': c.name, 'Balak ID': c.balakId, Standard: `Std ${c.standard}` };
+        sabhas.forEach(s => {
+          const isP = s.attendance?.[c.balakId] === true;
+          if (isP) totP++;
+          row[s.date] = isP ? 'P' : 'A';
+        });
+        row['Total Present'] = totP;
+        row['Attendance %'] = sabhas.length > 0 ? `${Math.round((totP / sabhas.length) * 100)}%` : '0%';
+        return row;
+      });
+      if (window.XLSX) {
+        const ws = XLSX.utils.json_to_sheet(rows);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Attendance');
+        XLSX.writeFile(wb, `${state.settings.mandalName.replace(/\s+/g, '_')}_Attendance.xlsx`);
+        showToast('Excel (.xlsx) Attendance Report downloaded!');
+      }
+    };
+
+    window.downloadPdfReport = () => {
+      if (!window.jspdf) return showToast('PDF engine loading...', 'error');
+      const { sabhas, kids } = getReportFilteredData();
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      doc.setFillColor(30, 27, 75);
+      doc.rect(0, 0, 210, 32, 'F');
+      doc.setTextColor(253, 224, 71);
+      doc.setFontSize(16);
+      doc.text(state.settings.mandalName, 14, 15);
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(10);
+      doc.text(`Official Sabha Attendance Report • Generated: ${new Date().toLocaleDateString()}`, 14, 24);
+
+      doc.setTextColor(20, 20, 20);
+      doc.setFontSize(11);
+      doc.text(`Total Balaks: ${kids.length}   |   Sabhas Included: ${sabhas.length}`, 14, 42);
+
+      let y = 52;
+      doc.setFillColor(245, 158, 11);
+      doc.rect(14, y - 6, 182, 8, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(9);
+      doc.text('Balak ID', 16, y);
+      doc.text('Child Name', 42, y);
+      doc.text('Std', 110, y);
+      doc.text('Present / Total', 135, y);
+      doc.text('Percentage', 172, y);
+
+      y += 8;
+      doc.setTextColor(30, 30, 30);
+      kids.forEach(c => {
+        if (y > 275) { doc.addPage(); y = 20; }
+        const totP = sabhas.filter(s => s.attendance?.[c.balakId] === true).length;
+        const pct = sabhas.length > 0 ? Math.round((totP / sabhas.length) * 100) : 0;
+        doc.text(c.balakId, 16, y);
+        doc.text(c.name, 42, y);
+        doc.text(`Std ${c.standard}`, 110, y);
+        doc.text(`${totP} / ${sabhas.length}`, 140, y);
+        doc.text(`${pct}%`, 175, y);
+        y += 7;
+      });
+      doc.save(`${state.settings.mandalName.replace(/\s+/g, '_')}_Report.pdf`);
+      showToast('Official PDF Report downloaded!');
+    };
+
+    // Settings & Firebase RTDB Actions
+    window.handleLogoFile = (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { state.settings.mandalLogo = r.result; };
+      r.readAsDataURL(f);
+    };
+
+    window.saveMandalSettings = async (e) => {
+      e.preventDefault();
+      state.settings.mandalName = document.getElementById('set-mandal-name').value.trim();
+      state.settings.mandalSubtitle = document.getElementById('set-mandal-sub').value.trim();
+      state.settings.adminUsername = document.getElementById('set-admin-user').value.trim();
+      state.settings.enableQrAttendance = document.getElementById('set-qr-enabled').checked;
+      const newPass = document.getElementById('set-admin-pass').value.trim();
+      if (newPass) {
+        state.settings.adminPasswordHash = await sha256(newPass);
+      }
+      logAudit('Settings Updated', 'Updated Mandal identity & admin credentials.');
+      await persistMasterData();
+      showToast('Settings saved & synced!');
+      render();
+    };
+
+    window.addCustomChildField = () => {
+      const lbl = document.getElementById('new-cf-label').value.trim();
+      if (!lbl) return;
+      state.settings.customChildFields.push({ id: 'cf_' + Date.now(), label: lbl, required: document.getElementById('new-cf-req').checked });
+      render();
+    };
+
+    window.removeCustomChildField = (idx) => {
+      state.settings.customChildFields.splice(idx, 1);
+      render();
+    };
+
+    window.addSabhaType = () => {
+      const val = document.getElementById('new-sabha-type').value.trim();
+      if (!val) return;
+      state.settings.sabhaTypes.push(val);
+      render();
+    };
+
+    window.removeSabhaType = (idx) => {
+      state.settings.sabhaTypes.splice(idx, 1);
+      render();
+    };
+
+    window.updateRtdbEndpoint = async () => {
+      const url = document.getElementById('firebase-rtdb-input').value.trim();
+      if (!url) return showToast('Enter valid Firebase RTDB URL.', 'error');
+      state.rtdbUrl = url;
+      localStorage.setItem('bm_custom_rtdb_url', url);
+      startFirebaseStream(url.replace(/\/$/, ''));
+      await persistMasterData();
+      showToast('Synced with Firebase Realtime Database!');
+      render();
+    };
+
+    window.resetToSampleData = async () => {
+      const sample = getSampleDataset();
+      state.children = sample.children;
+      state.sabhas = sample.sabhas;
+      state.karyakars = sample.karyakars;
+      state.utsavs = sample.utsavs;
+      state.messages = sample.messages;
+      state.editRequests = sample.editRequests;
+      await persistMasterData();
+      showToast('Sample Mandal dataset restored!');
+      render();
+    };
+
+    window.clearToProductionEmpty = async () => {
+      state.children = [];
+      state.sabhas = [];
+      state.karyakars = [];
+      state.utsavs = [];
+      state.messages = [];
+      state.editRequests = [];
+      logAudit('Database Cleared', 'Reset database to clean empty production state.');
+      await persistMasterData();
+      showToast('Database cleared for clean production launch.');
+      render();
+    };
+
+    // =========================================================================
+    // 10. BOOTSTRAP APPLICATION ON WINDOW LOAD
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      initDatabaseAndFirebaseSync();
+    });
+  </script>
+</body>
+</html>
